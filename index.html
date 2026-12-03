@@ -89,6 +89,8 @@ button{font-family:inherit}
 .tagdot{width:9px;height:9px;border-radius:3px;display:inline-block}
 
 .contracts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.contracts-panel{margin-bottom:12px}
+.contracts-mini{display:none}
 .contracts.compact{grid-template-columns:1fr}
 @media (max-width:760px){.contracts{grid-template-columns:1fr}}
 .contract-card{border:1px solid #3d3325;border-radius:9px;background:#16120d;padding:9px 10px}
@@ -261,8 +263,8 @@ button{font-family:inherit}
 .auc-log{max-height:118px;overflow:auto;font-size:11.5px;color:#9c8b73;border-top:1px solid #322a1d;padding-top:7px;margin-top:8px}
 .auc-log div{padding:2px 0}
 .auc-log b{color:#e8d6b4}
-.bidbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.bidbtns .btn{padding:12px 8px;font-size:14px}
+.bidbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.bidbtns .btn{padding:12px 8px;font-size:14px;min-width:0;white-space:normal;line-height:1.2;text-align:center}
 .bidbtns .pass{grid-column:1 / -1}
 .mini{font-size:10.5px;color:#8d7c63}
 .center{text-align:center}
@@ -398,30 +400,35 @@ button{font-family:inherit}
   .forecastline{ font-size:9px; margin:-2px 0 6px; gap:4px; }
   .fc{ padding:2px 6px; }
   .cols{ gap:6px; }
-  .cols.morning{ grid-template-columns:1fr 1fr; }
-  .cols.morning > section:nth-child(3){ grid-column:1/-1; }
+  .cols.morning{ grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.85fr); }
+  .cols.morning > section:nth-child(3){ grid-column:auto; }
   .cols.inspect{ grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); }
-  .cols.auction{ grid-template-columns:minmax(0,1fr) 250px; }
+  .cols.auction{ grid-template-columns:minmax(0,1fr) clamp(220px,42vw,280px); }
   .cols.settle{ grid-template-columns:minmax(0,1fr) 160px minmax(0,1fr); }
   .board{ padding:4px; border-width:2px; border-radius:8px; }
   .seg{ border-width:1px; border-radius:4px; }
   .item-label{ font-size:8px; line-height:1.05; }
   .item-label.tiny{ font-size:7px; }
   .detail{ margin-top:6px; padding:6px; border-radius:8px; }
-  .detail.empty{ padding:10px 6px; font-size:10px; }
+  .detail.empty{ display:none; }
   .dname{ font-size:12px; }
   .badge{ font-size:8px; padding:1px 5px; }
   .kv{ gap:8px; font-size:10px; margin-top:5px; }
   .dactions{ gap:4px; margin-top:6px; }
   .dactions .btn{ padding:3px 6px; font-size:10px; }
-  .zone{ padding:6px 8px; margin-bottom:5px; border-radius:8px; }
-  .zone b{ font-size:10.5px; }
-  .zone span{ font-size:9px; }
+  .zone{ padding:4px 7px; margin-bottom:3px; border-radius:7px; }
+  .zone b{ font-size:10px; }
+  .zone span{ display:none; }
+  .waybill{ padding:5px; border-radius:7px; }
+  .wbrow{ font-size:10px; padding:1px 0; }
+  .cols.morning .hint, .cols.settle .hint, .cols.inspect .hint{ display:none; }
+  .cols.inspect .stashbox{ max-height:64px; overflow:auto; }
   .stashbox{ padding:5px; border-radius:8px; }
   .stashrow{ font-size:10px; padding:3px 0; gap:4px; }
   .stashrow .btn{ padding:2px 5px; font-size:9px; }
   .btn{ padding:6px 10px; font-size:12px; border-radius:6px; }
   .btn.sm{ padding:3px 7px; font-size:10px; }
+  .btn.block,.btn.wide{ white-space:normal; line-height:1.25; }
   .btn.block{ padding:8px; margin-top:7px; }
   .toolcard{ padding:5px 6px; gap:6px; border-radius:7px; }
   .toolcard .ico{ width:24px; height:24px; font-size:12px; border-radius:5px; }
@@ -431,14 +438,35 @@ button{font-family:inherit}
   .vcard{ padding:6px 7px; border-radius:7px; }
   .vcard .vn{ font-size:11.5px; }
   .vcard .vs{ font-size:9px; gap:6px; margin-top:2px; }
-  .contracts{ gap:5px; }
-  .contract-card{ padding:6px; border-radius:7px; }
-  .cc-head{ font-size:10.5px; }
-  .cc-req,.cc-reward{ font-size:9px; margin-top:2px; }
+  .contracts{ grid-template-columns:1fr 1fr; gap:4px; }
+  .contracts-panel{ display:none; }
+  .contracts-mini{ display:flex; gap:4px; margin:-2px 0 6px; }
+  .cm-item{ flex:1; min-width:0; padding:3px 6px; border:1px solid #322a1d; border-radius:6px; background:#15110c; color:#b9a78c; font-size:9px; line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cm-item b{ color:#e0b74a; }
+  .contracts.compact{ grid-template-columns:1fr; }
+  .contract-card{ padding:4px 6px; border-radius:7px; }
+  .cc-head{ font-size:9.5px; gap:4px; }
+  .cc-req{ font-size:8.5px; margin-top:1px; }
+  .cc-reward{ display:none; }
   .setstrip{ gap:4px; margin-top:5px; }
   .setchip{ font-size:8.5px; padding:1px 6px; }
   .licensebox{ padding:6px; border-radius:7px; }
+  .licensebox .mini{ display:none; }
   .lichead{ font-size:10.5px; }
+  .auc-price{ font-size:28px; }
+  .auc-sub{ font-size:9px; margin-bottom:2px; }
+  .auc-lead{ font-size:11px; margin-top:3px; }
+  .timer{ margin:7px 0; gap:7px; }
+  .timer .big{ font-size:18px; min-width:44px; }
+  .airow{ padding:4px 6px; margin-bottom:3px; font-size:10px; border-radius:6px; }
+  .airow .av{ width:20px; height:20px; font-size:10px; border-radius:5px; }
+  .airow .cash{ font-size:9px; }
+  .auc-log{ max-height:46px; font-size:9px; padding-top:4px; margin-top:4px; }
+  .cols.auction .hint, .cols.auction .mini{ display:none; }
+  .auc-log{ display:none; }
+  .bidbtns{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px; margin-top:7px; }
+  .bidbtns .btn{ min-width:0; white-space:normal; line-height:1.15; padding:8px 4px; font-size:11px; text-align:center; }
+  .bidbtns .pass{ grid-column:1/-1; }
   .modal{ padding:12px; border-radius:10px; }
   .modal h3{ font-size:16px; }
   .modal .big{ font-size:24px; }
@@ -1159,6 +1187,13 @@ function contractsHTML(compact) {
       <div class="cc-req">求购 <b style="color:${TAG_COLOR[c.tag]}">${c.tag}</b> · 占格 ≥ ${c.minCells} · 估值 ≥ ${fmtC(c.minValue)}</div>
       <div class="cc-reward">报酬 = 交付物估值 × 1.2 + ${fmtC(c.bonus)}</div>
     </div>`).join('') + '</div>';
+}
+
+function contractsMiniHTML() {
+  if (!G.contracts || !G.contracts.length) return '';
+  return '<div class="contracts-mini">' + G.contracts.map((c) =>
+    `<span class="cm-item" title="报酬 = 交付物估值 × 1.2 + ${fmtC(c.bonus)}"><b>${c.icon}${esc(c.client)}</b> ${c.tag} ≥${c.minCells}格 · ≥${fmtC(c.minValue)}</span>`
+  ).join('') + '</div>';
 }
 
 function venueOf(id, mode) {
@@ -2322,7 +2357,8 @@ function morningHTML() {
     ${stepsHTML()}
   </div>
   ${marketHTML()}
-  <section class="panel" style="margin-bottom:12px">
+  ${contractsMiniHTML()}
+  <section class="panel contracts-panel">
     <div class="ptitle">今日委托 <span class="dim">交付物可来自仓库或当前集装箱</span></div>
     ${contractsHTML(false)}
   </section>
@@ -2350,10 +2386,10 @@ function morningHTML() {
     </section>
     <section class="panel">
       <div class="ptitle">今日拍卖场次</div>
-      <div class="venue">${venueHTML()}</div>
-      <button class="btn gold block" data-act="begin-day" ${G.cash < v.entry ? 'disabled' : ''}>
+      <button class="btn gold block" data-act="begin-day" style="margin:0 0 8px" ${G.cash < v.entry ? 'disabled' : ''}>
         支付入场费 ${fmtC(v.entry)} · 开始今日拍卖
       </button>
+      <div class="venue">${venueHTML()}</div>
       <p class="hint">入场费按天收取，每天 3 箱。第一箱从「迷雾侦查」开始。</p>
       <div class="sep"></div>
       <div class="ptitle">今日提示</div>
@@ -2564,10 +2600,10 @@ function unboxHTML() {
     ${stepsHTML()}
   </div>
   <section class="panel" style="text-align:center;max-width:680px;margin:0 auto">
+    <button class="btn gold" data-act="enter-settle" style="margin:0 0 8px">进入搬运 →</button>
     ${boardHTML('c', { fog: false, cell: 50 })}
     ${info.dangers ? `<p class="warn">清出 ${info.dangers} 件危险品，环保清理费 -${fmtC(info.fee)}</p>` : '<p class="hint">没有危险品，省下一笔清理费。</p>'}
     <p class="hint">箱内共 ${c.items.length} 件可处置物品，马上进入搬运。</p>
-    <button class="btn gold" data-act="enter-settle" style="margin-top:8px">进入搬运 →</button>
   </section>`;
 }
 
@@ -2624,6 +2660,8 @@ function settleHTML() {
       ${detailHTML(sel)}
     </section>
     <section class="panel">
+      <button class="btn gold wide" data-act="next-box" ${cCount || G.stash.length ? 'disabled' : ''}>${G.boxIndex >= 2 ? '今日结算 →' : '下一箱 →'}</button>
+      <div class="sep"></div>
       <div class="ptitle">今日委托 <span class="dim">${(G.contracts || []).filter((c) => c.status === 'open').length} 个进行中</span></div>
       ${contractsHTML(true)}
       <div class="sep"></div>
@@ -2631,8 +2669,6 @@ function settleHTML() {
       ${zonesHTML()}
       <div class="ptitle">临时暂存槽 <span class="dim">${G.stash.length} 件</span></div>
       ${stashHTML()}
-      <div class="sep"></div>
-      <button class="btn gold wide" data-act="next-box" ${cCount || G.stash.length ? 'disabled' : ''}>${G.boxIndex >= 2 ? '今日结算 →' : '下一箱 →'}</button>
       <p class="hint">必须清空集装箱与暂存槽才能进入下一箱。塞不下就快卖。</p>
     </section>
     <section class="panel">
@@ -2715,7 +2751,7 @@ function fitCell(board, maxCell) {
     const wide = vw > 980;
     widthBudget = vw * (isW ? (wide ? 0.30 : 0.34) : (wide ? 0.28 : 0.31));
   } else widthBudget = vw * 0.50;
-  const heightBudget = vh * (settle ? 0.64 : 0.68);
+  const heightBudget = vh * (settle ? 0.64 : 0.55);
   const fitted = Math.floor(Math.min(widthBudget / w, heightBudget / h));
   return Math.max(14, Math.min(maxCell, fitted));
 }
