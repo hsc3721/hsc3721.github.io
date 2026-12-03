@@ -1,0 +1,3475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<title>集装箱大战 · 单文件玩法 Demo</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:#0e0c09;color:#e9dfcb;
+  font:14px/1.55 "Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  background-image:
+    radial-gradient(900px 520px at 12% -10%,#2b2217 0%,transparent 60%),
+    radial-gradient(820px 520px at 102% -4%,#1e1a13 0%,transparent 55%),
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(0,0,0,.16) 39px,rgba(0,0,0,.16) 40px);
+  min-height:100vh;
+}
+button{font-family:inherit}
+.mono{font-family:Consolas,"SF Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#15120e}
+::-webkit-scrollbar-thumb{background:#3c3225;border-radius:6px}
+
+.wrap{max-width:1460px;margin:0 auto;padding:10px 14px 48px}
+.hud{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:9px 14px;margin-bottom:12px;border-radius:12px;
+  border:1px solid #403627;background:linear-gradient(#241e16,#181410);
+  box-shadow:0 8px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
+  position:sticky;top:6px;z-index:40;
+}
+.brand{font-size:17px;font-weight:900;letter-spacing:1.5px;color:#e0b74a;text-shadow:0 2px 0 #000}
+.brand span{font-size:9px;letter-spacing:2px;color:#8a7550;margin-left:6px;vertical-align:middle}
+.stat{display:flex;flex-direction:column;line-height:1.15;min-width:76px}
+.stat>span{font-size:9.5px;letter-spacing:1.4px;color:#93826a;font-weight:700}
+.stat>b{font-size:16px;color:#fff;font-weight:800}
+.stat.grow{flex:1;min-width:180px}
+.hud .btnrow{margin-left:auto;display:flex;gap:6px}
+.bar{height:7px;border-radius:6px;background:#0a0806;border:1px solid #3a3022;overflow:hidden;margin-top:5px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#8f6a26,#e0b74a);border-radius:6px;transition:width .25s}
+
+.phasehead{display:flex;align-items:flex-end;gap:14px;margin:2px 0 12px;flex-wrap:wrap}
+.phasehead h2{margin:0;font-size:21px;letter-spacing:1px;color:#f3e7ce;text-shadow:0 2px 0 #000}
+.phasehead p{margin:0;color:#93826a;font-size:12.5px}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps .st{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid #3b3124;color:#8f7f68;background:#16120d}
+.steps .st.on{color:#241a06;background:#e0b74a;border-color:#f5d67c;font-weight:800}
+.steps .st.done{color:#a9c99a;border-color:#3d5a33}
+
+.cols{display:grid;gap:12px;align-items:start}
+.cols.morning{grid-template-columns:minmax(0,1.35fr) minmax(250px,.8fr) minmax(270px,.85fr)}
+.cols.inspect{grid-template-columns:360px minmax(0,1fr)}
+.cols.auction{grid-template-columns:minmax(0,1fr) 400px}
+.cols.settle{grid-template-columns:minmax(0,1fr) 330px minmax(0,1fr)}
+@media (max-width:1180px){
+  .cols.morning,.cols.inspect,.cols.auction,.cols.settle{grid-template-columns:1fr}
+  .hud{position:static}
+}
+
+.panel{
+  background:linear-gradient(180deg,rgba(38,31,23,.92),rgba(26,22,16,.92));
+  border:1px solid #3d3325;border-radius:12px;padding:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.03);
+}
+.panel.tight{padding:10px}
+.ptitle{
+  display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+  color:#d9c7a6;letter-spacing:1px;margin:0 0 9px;text-transform:none;
+}
+.ptitle::before{content:"";width:4px;height:14px;border-radius:2px;background:#e0b74a;display:inline-block}
+.ptitle .spacer{flex:1}
+.ptitle + .ptitle{margin-top:14px}
+.dim{color:#8d7c63;font-weight:400;font-size:11.5px;letter-spacing:0}
+.hint{color:#8d7c63;font-size:11.5px;line-height:1.6;margin:8px 0 0}
+.sep{height:1px;background:#3a3023;margin:12px 0}
+
+.market{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid #403627;background:linear-gradient(90deg,#241d14,#1a1610);margin-bottom:12px}
+.market .chip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid}
+.chip.up{color:#b7e39d;border-color:#3f6431;background:rgba(80,130,60,.15)}
+.chip.down{color:#f0a08c;border-color:#7a3a2c;background:rgba(150,60,40,.15)}
+.chip.flat{color:#c8b899;border-color:#4b3f2d;background:rgba(120,100,70,.12)}
+.chip.evt{color:#ffd98a;border-color:#7a6228;background:rgba(224,183,74,.12)}
+.forecastline{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px;font-size:11px;color:#9c8b73}
+.fc{border:1px solid #3a3023;background:#15110d;border-radius:999px;padding:3px 9px}
+.fc b{color:#e0b74a}
+.fc.hit{color:#a9d18e;border-color:#3d5a33}
+.fc.miss{color:#f0a08c;border-color:#7a3a2c}
+.tagdot{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+.contracts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.contracts.compact{grid-template-columns:1fr}
+@media (max-width:760px){.contracts{grid-template-columns:1fr}}
+.contract-card{border:1px solid #3d3325;border-radius:9px;background:#16120d;padding:9px 10px}
+.contract-card.done{opacity:.55}
+.cc-head{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#f2e6cf}
+.cc-head b{flex:1}
+.cc-ico{font-size:15px}
+.cc-req{font-size:11.5px;color:#b3a288;margin-top:5px}
+.cc-reward{font-size:11px;color:#a9d18e;margin-top:3px}
+
+.setstrip{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px;justify-content:center}
+.setchip{font-size:10.5px;border:1px solid #3a3023;border-radius:999px;padding:2px 8px;color:#8d7c63;background:#15110d;white-space:nowrap}
+.setchip.on{color:#241a06;background:#e0b74a;border-color:#f5d67c;font-weight:800}
+.badge.seton{color:#241a06;background:#e0b74a;border-color:#f5d67c}
+.badge.setoff{color:#a08e73;border-color:#4b3f2d;background:#1a1610}
+.seg.set{outline:2px solid #e0b74a;outline-offset:-2px}
+
+.btn{
+  appearance:none;border:1px solid #5a4a33;background:linear-gradient(#2c251a,#1f1a12);
+  color:#f0e4cc;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;
+  font-size:13px;letter-spacing:.5px;transition:.12s;white-space:nowrap;
+  box-shadow:0 2px 0 #0008;
+}
+.btn:hover{background:linear-gradient(#3c3021,#262017);border-color:#8a6f43}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.7)}
+.btn.gold{background:linear-gradient(#e8c25c,#b8892a);border-color:#f5d67c;color:#2a1d05;text-shadow:0 1px 0 #ffe9a8}
+.btn.gold:hover{background:linear-gradient(#f4cf6b,#c99a34)}
+.btn.red{background:linear-gradient(#8e3b2a,#5f251a);border-color:#c2644c;color:#ffd9cf}
+.btn.ghost{background:#1a1610;border-color:#3d3325;color:#c3b191}
+.btn.sm{padding:4px 10px;font-size:11.5px;border-radius:6px}
+.btn.block{display:block;width:100%;margin-top:10px;padding:11px}
+.btn.wide{width:100%}
+
+/* ---------- boards ---------- */
+.board{
+  position:relative;display:inline-block;padding:8px;border-radius:12px;
+  background:#0b0907;border:3px solid #463a2b;
+  box-shadow:inset 0 0 0 1px #000,0 10px 26px rgba(0,0,0,.45);
+  touch-action:none;user-select:none;
+}
+.board.warehouse{--cell:34px}
+.board.container{--cell:36px}
+.gridwrap{position:relative;width:calc(var(--gw) * var(--cell));height:calc(var(--gh) * var(--cell))}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--gw),var(--cell));grid-template-rows:repeat(var(--gh),var(--cell))}
+.cell{
+  position:relative;outline:1px solid #241e17;outline-offset:-1px;
+  background:#17130f;transition:background .1s;
+}
+.cell.locked{
+  background:
+    repeating-linear-gradient(45deg,#241d15 0 6px,#1a150f 6px 12px);
+  outline-color:#2b2318;
+}
+.cell.locked::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 40%,#00000055 100%)}
+.cell.fog{
+  background:repeating-linear-gradient(135deg,#0a0907 0 5px,#100e0b 5px 10px);
+  outline-color:#191510;
+}
+
+.cell.rev{background:#1c1710}
+.cell.m-metal{box-shadow:inset 0 0 0 2px #5aa9e6,inset 0 0 14px #5aa9e655}
+.cell.m-rare{box-shadow:inset 0 0 0 2px #e0b74a,inset 0 0 14px #e0b74a55}
+.cell.m-danger{box-shadow:inset 0 0 0 2px #e0603f,inset 0 0 14px #e0603f55}
+.cell.scan{background:rgba(224,183,74,.22);box-shadow:inset 0 0 0 1px #e0b74a}
+.cell.ok{background:rgba(124,195,106,.42)!important;box-shadow:inset 0 0 0 2px #8fd77a}
+.cell.swap{background:rgba(224,183,74,.4)!important;box-shadow:inset 0 0 0 2px #f0cd6d}
+.cell.bad{background:rgba(224,96,63,.4)!important;box-shadow:inset 0 0 0 2px #e0603f}
+.board.dropping{outline:2px solid #e0b74a55}
+
+.items{position:absolute;inset:0;pointer-events:none}
+.item{position:absolute;pointer-events:none;transition:filter .1s}
+.seg{
+  position:absolute;width:var(--cell);height:var(--cell);border-radius:7px;
+  border:2px solid rgba(0,0,0,.5);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.1),inset 0 -10px 16px rgba(0,0,0,.25);
+}
+.seg.q::after{
+  content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:12px;text-shadow:0 1px 2px #000;
+}
+.item.sel .seg{box-shadow:inset 0 0 0 3px #fff,0 0 16px #ffffff88}
+.item-label.tiny{font-size:9px;letter-spacing:0;opacity:.95}
+.item-label{
+  position:absolute;transform:translate(-50%,-50%);
+  font-size:9.5px;line-height:1.1;font-weight:800;color:#fff;
+  text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap;
+  max-width:calc(100% + 40px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+  letter-spacing:.2px;
+}
+
+/* ---------- items detail ---------- */
+.detail{margin-top:12px;border:1px solid #3d3325;border-radius:10px;padding:10px;background:#16120d}
+.detail.empty{color:#7a6c57;font-size:12px;text-align:center;padding:16px 10px}
+.dhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dname{font-weight:900;font-size:14.5px;color:#fff}
+.badge{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid;font-weight:800;letter-spacing:.5px}
+.badge.q{color:#e0b74a;border-color:#7a6228;background:rgba(224,183,74,.12)}
+.badge.d{color:#f08a72;border-color:#7a3a2c;background:rgba(224,96,63,.12)}
+.badge.l{color:#9fc8ee;border-color:#395a78;background:rgba(90,169,230,.12)}
+.badge.r{color:#dab4ff;border-color:#5c3f78;background:rgba(180,122,224,.12)}
+.kv{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#b3a288}
+.kv b{color:#f2e6cf;font-weight:800}
+.dactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- zones / stash ---------- */
+.zone{
+  border:2px dashed #5a4a33;border-radius:10px;padding:10px 12px;
+  background:#14110c;transition:.1s;margin-bottom:8px;
+}
+.zone b{display:block;font-size:12.5px;color:#e9d9b8}
+.zone span{font-size:11px;color:#8d7c63}
+.zone.hover{border-color:#e0b74a;background:rgba(224,183,74,.12);box-shadow:0 0 0 2px #e0b74a33}
+.zone.sell{border-color:#5b4636}
+.zone.expert{border-color:#4f6278;background:#131821}
+.zone.expert b{color:#bcd4ef}
+.zone .zprice{color:#a9d18e;font-weight:800}
+.licensebox{border:1px solid #3d3325;border-radius:9px;background:#16120d;padding:9px 10px}
+.lichead{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#f2e6cf}
+.licensebox .bar{margin-top:6px}
+.licensebox .hint{margin-top:6px}
+
+.stashbox{border:1px solid #3d3325;border-radius:10px;padding:8px;background:#14110c}
+.stashrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed #2c2519;font-size:12px}
+.stashrow:last-child{border-bottom:0}
+.stashrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- waybill / timer ---------- */
+.waybill{border:1px solid #4d4030;border-radius:10px;background:linear-gradient(#1d1912,#14110c);padding:10px}
+.wbrow{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-bottom:1px dotted #322a1e}
+.wbrow:last-child{border-bottom:0}
+.wbrow span{color:#8d7c63}
+.wbrow b{color:#f0e4cc;font-weight:800}
+.warn{color:#f0a08c}
+.timer{display:flex;align-items:center;gap:10px;margin:10px 0}
+.timer .big{font-size:24px;font-weight:900;color:#fff;min-width:56px}
+.timerbar{flex:1;height:9px;border-radius:6px;background:#0a0806;border:1px solid #3a3022;overflow:hidden}
+.timerbar>i{display:block;height:100%;background:linear-gradient(90deg,#e0b74a,#e0603f);transition:width .1s linear}
+
+.toollist{display:flex;flex-direction:column;gap:7px}
+.toolcard{display:flex;align-items:center;gap:9px;border:1px solid #3d3325;border-radius:9px;padding:8px 9px;background:#16120d;cursor:pointer;transition:.1s}
+.toolcard:hover{border-color:#8a6f43;background:#1d1811}
+.toolcard.sel{border-color:#e0b74a;box-shadow:0 0 0 1px #e0b74a55,inset 0 0 18px #e0b74a14}
+.toolcard.used{opacity:.45}
+.toolcard .ico{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:#2a2218;font-size:15px;flex:0 0 auto}
+.toolcard .nm{font-size:12.5px;font-weight:800;color:#f0e4cc}
+.toolcard .ds{font-size:10.5px;color:#8d7c63;line-height:1.35}
+.toolcard .right{margin-left:auto;font-size:10.5px;color:#8d7c63;text-align:right;white-space:nowrap}
+
+.venue{display:flex;flex-direction:column;gap:8px}
+.vcard{border:1px solid #3d3325;border-radius:9px;padding:9px 10px;background:#16120d;cursor:pointer;transition:.1s;position:relative}
+.vcard:hover{border-color:#8a6f43}
+.vcard.sel{border-color:#e0b74a;box-shadow:inset 0 0 22px #e0b74a12}
+.vcard.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.5)}
+.vcard .vn{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:900;color:#f2e6cf}
+.vcard .vs{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:#8d7c63;margin-top:3px}
+.vcard .sel-mark{position:absolute;right:9px;top:9px;font-size:10px;color:#241a06;background:#e0b74a;padding:1px 7px;border-radius:20px;font-weight:900}
+
+/* ---------- auction ---------- */
+.auc-price{font-size:38px;font-weight:900;color:#fff;line-height:1;letter-spacing:-1px;text-shadow:0 3px 0 #000}
+.auc-sub{font-size:11px;color:#93826a;letter-spacing:1.5px;font-weight:800;margin-bottom:4px}
+.auc-lead{font-size:13px;color:#c9b795;margin-top:6px}
+.auc-lead b{color:#e0b74a;font-size:15px}
+.airow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;border:1px solid #322a1d;background:#15110c;margin-bottom:6px;font-size:12px}
+.airow.lead{border-color:#e0b74a;box-shadow:inset 0 0 18px #e0b74a14}
+.airow.out{opacity:.42}
+.airow .av{width:26px;height:26px;border-radius:8px;background:#2b2217;display:flex;align-items:center;justify-content:center;font-size:13px}
+.airow .nm{font-weight:800;color:#ecdcc0}
+.airow .cash{margin-left:auto;color:#9c8b73;font-size:11px}
+.auc-log{max-height:118px;overflow:auto;font-size:11.5px;color:#9c8b73;border-top:1px solid #322a1d;padding-top:7px;margin-top:8px}
+.auc-log div{padding:2px 0}
+.auc-log b{color:#e8d6b4}
+.bidbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bidbtns .btn{padding:12px 8px;font-size:14px}
+.bidbtns .pass{grid-column:1 / -1}
+.mini{font-size:10.5px;color:#8d7c63}
+.center{text-align:center}
+
+/* ---------- modal ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(5,4,3,.72);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:200;padding:18px;
+}
+.modal{
+  width:min(560px,100%);max-height:88vh;overflow:auto;
+  background:linear-gradient(#251f17,#181410);border:1px solid #5b4a32;border-radius:14px;
+  padding:18px 20px;box-shadow:0 30px 80px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  animation:pop .16s ease-out;
+}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 8px;font-size:19px;color:#f5e8cf;letter-spacing:.5px}
+.modal p{margin:6px 0;color:#b6a68c;font-size:12.8px;line-height:1.65}
+.modal .big{font-size:30px;font-weight:900;color:#e0b74a;line-height:1.1;margin:6px 0}
+.modal-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end}
+.modal .rows{border-top:1px solid #3a3023;margin-top:10px;padding-top:8px}
+.mrow{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;color:#b6a68c}
+.mrow b{color:#f0e4cc}
+.mrow.pos b{color:#a9d18e}
+.mrow.neg b{color:#f0a08c}
+
+/* ---------- toast / tip ---------- */
+#toasts{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:#2b241a;border:1px solid #6b5636;color:#f3e7ce;padding:9px 16px;border-radius:999px;
+  font-size:12.5px;font-weight:700;box-shadow:0 12px 30px #000a;animation:tin .2s ease-out;
+  max-width:82vw;text-align:center;
+}
+.toast.out{opacity:0;transform:translateY(6px);transition:.3s}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.tip{
+  position:fixed;z-index:290;pointer-events:none;background:#100d09f2;border:1px solid #5b4a32;
+  border-radius:8px;padding:6px 9px;font-size:11.5px;color:#e9dcc4;display:none;
+  box-shadow:0 10px 24px #000a;max-width:260px;line-height:1.45;
+}
+.tip b{color:#fff}
+#ghost-layer{position:fixed;inset:0;pointer-events:none;z-index:280}
+.ghost{position:absolute;filter:drop-shadow(0 12px 18px #000a);opacity:.94}
+.ghost .seg{border-width:2px}
+
+/* ---------- start ---------- */
+.start{max-width:980px;margin:5vh auto 0;text-align:center;padding:0 6px}
+.start h1{font-size:clamp(30px,5vw,56px);letter-spacing:6px;margin:0;color:#f2e3c4;text-shadow:0 5px 0 #000,0 0 40px #e0b74a33}
+.start .sub{color:#b49d78;letter-spacing:3px;font-size:12px;margin-top:8px}
+.start .cardrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:28px 0 18px;text-align:left}
+.savebar{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #6b5636;background:linear-gradient(90deg,#2b2217,#1a1610);border-radius:12px;padding:12px 16px;margin:22px 0 0;text-align:left;box-shadow:0 10px 26px #0006}
+.savebar b{color:#e0b74a;font-size:13px;letter-spacing:1px}
+.savebar .dim{margin-left:8px}
+@media (max-width:760px){.start .cardrow{grid-template-columns:1fr}}
+.modecard{border:1px solid #4b3d2c;border-radius:14px;padding:16px;background:linear-gradient(#241e16,#17130e);cursor:pointer;transition:.14s}
+.modecard:hover{border-color:#e0b74a;transform:translateY(-2px);box-shadow:0 14px 34px #0007}
+.modecard h3{margin:0 0 6px;font-size:17px;color:#f2e3c4}
+.modecard p{margin:4px 0;color:#a08e73;font-size:12px;line-height:1.6}
+.modecard .tagline{display:inline-block;margin-top:8px;font-size:10.5px;color:#241a06;background:#e0b74a;padding:2px 8px;border-radius:20px;font-weight:900}
+.speclist{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;text-align:left;margin-top:16px}
+.spec{border:1px solid #3a3023;border-radius:9px;padding:9px 11px;background:#15120d;font-size:11.5px;color:#a08e73}
+.spec b{display:block;color:#e6d5b7;font-size:12.5px;margin-bottom:2px}
+
+.endcard{max-width:720px;margin:8vh auto;text-align:center;border:1px solid #5b4a32;border-radius:16px;padding:34px;background:linear-gradient(#261f16,#15110d);box-shadow:0 30px 80px #000}
+.endcard h1{font-size:34px;letter-spacing:4px;margin:0 0 6px}
+.endcard.win h1{color:#e0b74a;text-shadow:0 0 30px #e0b74a55}
+.endcard.lose h1{color:#e0603f;text-shadow:0 0 30px #e0603f44}
+.endcard .sub{color:#9c8b73;font-size:12.5px;letter-spacing:2px}
+.endcard .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0;text-align:left}
+.endcard .eitem{border:1px solid #3a3023;border-radius:10px;padding:10px;background:#15110d}
+.endcard .eitem span{font-size:10.5px;color:#8d7c63;letter-spacing:1px}
+.endcard .eitem b{display:block;font-size:17px;color:#f0e4cc;margin-top:2px}
+
+/* ---------- 手机 / 横屏 ---------- */
+@supports (padding: max(0px)) {
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+}
+#toasts { bottom: max(26px, env(safe-area-inset-bottom)); }
+.bootfallback{ max-width:560px; margin:12vh auto; padding:24px; text-align:center; color:#e9dfcb; }
+.bootfallback h1{ color:#e0b74a; font-size:28px; letter-spacing:2px; }
+.bootfallback p{ color:#a08e73; font-size:13px; line-height:1.7; }
+.wechat-tip{ margin:0 0 10px; padding:7px 10px; border:1px solid #7a6228; border-radius:8px; background:rgba(224,183,74,.1); color:#d9c7a6; font-size:11px; line-height:1.5; }
+.drag-tools{
+  position:fixed; right:max(12px, env(safe-area-inset-right)); bottom:max(14px, env(safe-area-inset-bottom));
+  z-index:300; display:none; gap:8px;
+}
+.drag-tools.show{ display:flex; }
+.drag-tools .btn{ padding:12px 16px; font-size:14px; box-shadow:0 8px 20px #000a; }
+#portrait-gate{
+  display:none; position:fixed; inset:0; z-index:400;
+  background:#0e0c09; color:#e9dfcb;
+  flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:24px; gap:8px;
+}
+#portrait-gate .pg-icon{ font-size:42px; line-height:1; margin-bottom:4px; }
+#portrait-gate h2{ color:#e0b74a; font-size:22px; letter-spacing:2px; margin:0; }
+#portrait-gate p{ color:#b6a68c; font-size:13px; line-height:1.7; margin:0; max-width:340px; }
+#portrait-gate .mini{ color:#8d7c63; font-size:11px; max-width:360px; }
+@media (orientation:portrait) and (max-width:980px) and (pointer:coarse){
+  html.ready #portrait-gate{ display:flex; }
+}
+@media (orientation:portrait) and (max-width:980px){
+  html.ready.wechat #portrait-gate{ display:flex; }
+}
+
+@media (max-width:980px), (max-height:540px) and (pointer:coarse) {
+  body{ font-size:12.5px; }
+  .wrap{ padding:4px max(6px, env(safe-area-inset-right)) 18px max(6px, env(safe-area-inset-left)); max-width:none; }
+  .hud{ gap:7px; padding:5px 8px; margin-bottom:6px; border-radius:8px; top:2px; }
+  .brand{ font-size:13px; letter-spacing:.5px; }
+  .brand span{ display:none; }
+  .stat{ min-width:44px; }
+  .stat>span{ font-size:7px; letter-spacing:.5px; }
+  .stat>b{ font-size:12px; }
+  .stat.grow{ min-width:90px; }
+  .bar{ height:5px; margin-top:3px; }
+  .hud .btn.sm{ padding:3px 6px; font-size:10px; border-radius:5px; }
+  .phasehead{ margin:0 0 6px; gap:6px; }
+  .phasehead h2{ font-size:16px; }
+  .phasehead p{ display:none; }
+  .steps{ display:none; }
+  .panel{ padding:7px; border-radius:9px; }
+  .panel.tight{ padding:6px; }
+  .ptitle{ font-size:10.5px; margin-bottom:5px; gap:5px; }
+  .ptitle::before{ height:11px; width:3px; }
+  .dim,.hint,.mini{ font-size:9.5px; }
+  .hint{ line-height:1.35; margin-top:5px; }
+  .sep{ margin:7px 0; }
+  .market{ gap:5px; padding:5px 7px; margin-bottom:5px; border-radius:8px; }
+  .market b{ font-size:11px; }
+  .market .chip{ font-size:9.5px; padding:2px 6px; }
+  .forecastline{ font-size:9px; margin:-2px 0 6px; gap:4px; }
+  .fc{ padding:2px 6px; }
+  .cols{ gap:6px; }
+  .cols.morning{ grid-template-columns:1fr 1fr; }
+  .cols.morning > section:nth-child(3){ grid-column:1/-1; }
+  .cols.inspect{ grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); }
+  .cols.auction{ grid-template-columns:minmax(0,1fr) 250px; }
+  .cols.settle{ grid-template-columns:minmax(0,1fr) 160px minmax(0,1fr); }
+  .board{ padding:4px; border-width:2px; border-radius:8px; }
+  .seg{ border-width:1px; border-radius:4px; }
+  .item-label{ font-size:8px; line-height:1.05; }
+  .item-label.tiny{ font-size:7px; }
+  .detail{ margin-top:6px; padding:6px; border-radius:8px; }
+  .detail.empty{ padding:10px 6px; font-size:10px; }
+  .dname{ font-size:12px; }
+  .badge{ font-size:8px; padding:1px 5px; }
+  .kv{ gap:8px; font-size:10px; margin-top:5px; }
+  .dactions{ gap:4px; margin-top:6px; }
+  .dactions .btn{ padding:3px 6px; font-size:10px; }
+  .zone{ padding:6px 8px; margin-bottom:5px; border-radius:8px; }
+  .zone b{ font-size:10.5px; }
+  .zone span{ font-size:9px; }
+  .stashbox{ padding:5px; border-radius:8px; }
+  .stashrow{ font-size:10px; padding:3px 0; gap:4px; }
+  .stashrow .btn{ padding:2px 5px; font-size:9px; }
+  .btn{ padding:6px 10px; font-size:12px; border-radius:6px; }
+  .btn.sm{ padding:3px 7px; font-size:10px; }
+  .btn.block{ padding:8px; margin-top:7px; }
+  .toolcard{ padding:5px 6px; gap:6px; border-radius:7px; }
+  .toolcard .ico{ width:24px; height:24px; font-size:12px; border-radius:5px; }
+  .toolcard .nm{ font-size:11px; }
+  .toolcard .ds{ display:none; }
+  .toolcard .right{ font-size:9px; }
+  .vcard{ padding:6px 7px; border-radius:7px; }
+  .vcard .vn{ font-size:11.5px; }
+  .vcard .vs{ font-size:9px; gap:6px; margin-top:2px; }
+  .contracts{ gap:5px; }
+  .contract-card{ padding:6px; border-radius:7px; }
+  .cc-head{ font-size:10.5px; }
+  .cc-req,.cc-reward{ font-size:9px; margin-top:2px; }
+  .setstrip{ gap:4px; margin-top:5px; }
+  .setchip{ font-size:8.5px; padding:1px 6px; }
+  .licensebox{ padding:6px; border-radius:7px; }
+  .lichead{ font-size:10.5px; }
+  .modal{ padding:12px; border-radius:10px; }
+  .modal h3{ font-size:16px; }
+  .modal .big{ font-size:24px; }
+  .modal p{ font-size:11px; }
+  .modal .mrow{ font-size:10.5px; }
+  .modal-btns{ gap:5px; margin-top:10px; }
+  .modal-btns .btn{ padding:6px 10px; font-size:11px; }
+  .tip{ font-size:10px; padding:4px 7px; }
+  .toast{ font-size:10.5px; padding:6px 12px; }
+  .start{ margin-top:2vh; }
+  .start .sub{ font-size:10px; letter-spacing:2px; }
+  .savebar{ flex-wrap:wrap; padding:8px 10px; gap:8px; }
+  .savebar b{ font-size:11px; }
+  .endcard{ margin:4vh auto; padding:18px; }
+  .endcard h1{ font-size:26px; }
+  .endcard .grid2{ gap:6px; margin:12px 0; }
+  .endcard .eitem{ padding:7px; }
+  .endcard .eitem b{ font-size:14px; }
+}
+@media (max-width:980px) and (orientation:portrait) {
+  .cols.morning, .cols.inspect, .cols.auction, .cols.settle { grid-template-columns:1fr; }
+  .cols.morning > section:nth-child(3){ grid-column:auto; }
+  .cols.inspect > section:first-child{ order:2; }
+  .cols.inspect > section:last-child{ order:1; }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .hud{ top:0; }
+  .phasehead h2{ font-size:15px; }
+  .cols.settle{ grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr); }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bootfallback">
+    <h1>集装箱大战</h1>
+    <p>正在加载…</p>
+    <p class="mini">如果一直黑屏：微信内请点右上角「…」→「在浏览器打开」；或把本文件放到可访问的 HTTPS 网页地址。</p>
+  </div>
+</div>
+<div id="ghost-layer"></div>
+<div id="tip" class="tip"></div>
+<div id="toasts"></div>
+<div id="drag-tools" class="drag-tools">
+  <button class="btn gold" data-act="rotate-drag">旋转</button>
+  <button class="btn ghost" data-act="cancel-drag">取消</button>
+</div>
+<div id="portrait-gate">
+  <div class="pg-icon">📱 ↔</div>
+  <h2>请横屏游玩</h2>
+  <p>关闭手机的竖屏锁定，然后把手机横过来。</p>
+  <p class="mini">网页无法强行旋转系统屏幕；横屏后会自动铺满。若一直黑屏，请点右上角「…」→「在浏览器打开」。</p>
+</div>
+<script>
+(function () {
+  function fallback(msg) {
+    var app = document.getElementById('app');
+    if (!app || app.getAttribute('data-ready') === '1') return;
+    app.innerHTML = '<div class="bootfallback"><h1>启动失败</h1><p id="boot-error"></p><p class="mini">微信内请点右上角「…」→「在浏览器打开」；仍黑屏请用 Chrome / Safari 打开，或把文件放到 HTTPS 网页地址。</p></div>';
+    var el = document.getElementById('boot-error');
+    if (el) el.textContent = msg || '未知错误';
+  }
+  window.addEventListener('error', function (ev) { fallback((ev && ev.message) || '脚本加载失败'); });
+  window.addEventListener('unhandledrejection', function (ev) {
+    fallback('异步错误：' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason));
+  });
+})();
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   集装箱大战 · 单文件玩法 Demo
+   验证目标：5 阶段日循环 / 盲盒竞拍 / 异形网格存货 / 行情倒卖
+   数值为 demo 平衡值（见 MODES / VENUES），玩法结构对齐策划案 v1.1
+   ===================================================================== */
+
+/* ---------------- 基础工具 ---------------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const fmtC = (n) => {
+  const v = Math.round(Math.abs(n));
+  return (n < 0 ? '-' : '') + '$' + v.toLocaleString('en-US');
+};
+const fmtK = (n) => {
+  const v = Math.round(n);
+  return '$' + v.toLocaleString('en-US');
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rndi = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const shuffle = (arr) => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const wpick = (arr, weights) => {
+  const total = weights.reduce((s, w) => s + w, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < arr.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return arr[i];
+  }
+  return arr[arr.length - 1];
+};
+const roundNice = (v) => {
+  if (v >= 1000000) return Math.round(v / 10000) * 10000;
+  if (v >= 100000) return Math.round(v / 1000) * 1000;
+  if (v >= 10000) return Math.round(v / 100) * 100;
+  return Math.max(1, Math.round(v / 10) * 10);
+};
+
+/* ---------------- 常量配置 ---------------- */
+const CFG = {
+  startCash: 5000,
+  warehouseCells: 12,
+  rentEvery: 7,
+  inspectSeconds: 12,
+  auctionSeconds: 5,
+  bidResetSeconds: 3,
+  quickSellRate: 0.75,
+  aiCount: 3,
+};
+
+const TAGS = ['古董', '电子', '奢品', '重工', '危险', '杂项'];
+const TAG_COLOR = {
+  '古董': '#c9a227',
+  '电子': '#4f9ed8',
+  '奢品': '#b06fd3',
+  '重工': '#8d94a0',
+  '危险': '#d9543c',
+  '杂项': '#7f9a6f',
+};
+
+const MODES = {
+  demo: {
+    key: 'demo',
+    name: '演示节奏',
+    tagline: '推荐：约 8~10 个游戏日走完整循环',
+    target: 500000,
+    startCash: 8000,
+    unlocks: [0, 20000, 120000, 300000],
+    desc: '对齐策划案的 5 阶段循环、网格与竞拍规则；场次价格按 demo 节奏压缩，约 8~10 个游戏日可验证完整闭环。',
+  },
+  standard: {
+    key: 'standard',
+    name: '策划案原值',
+    tagline: '目标 $10,000,000，长线经营',
+    target: 10000000,
+    unlocks: [0, 40000, 450000, 2500000],
+    desc: '场次解锁、通关目标全部按策划案表格执行，适合体验真实长线节奏。',
+  },
+};
+
+const TIERS = [
+  { id: 'trap', name: '陷阱箱', margin: 0.55, w: 14 },
+  { id: 'loss', name: '亏损箱', margin: 0.90, w: 18 },
+  { id: 'normal', name: '普通箱', margin: 1.80, w: 40 },
+  { id: 'profit', name: '优质箱', margin: 2.60, w: 20 },
+  { id: 'jackpot', name: '极品箱', margin: 4.00, w: 8 },
+];
+
+const VENUES = [
+  {
+    id: 1, name: '郊区自助仓', w: 5, h: 4, fill: [0.62, 0.80],
+    baseMin: 800, baseMax: 4000, entry: 200, rent: 1500,
+    cleanup: 800, scale: 0.3,
+    desc: '铁皮柜与旧货堆，练手场。',
+  },
+  {
+    id: 2, name: '港口海运箱', w: 6, h: 5, fill: [0.68, 0.85],
+    baseMin: 3000, baseMax: 10000, entry: 1200, rent: 6000,
+    cleanup: 6000, scale: 1.2,
+    desc: '正经外贸货，开始有像样的对手。',
+  },
+  {
+    id: 3, name: '海关罚没场', w: 8, h: 6, fill: [0.70, 0.85],
+    baseMin: 20000, baseMax: 80000, entry: 5000, rent: 25000,
+    cleanup: 30000, scale: 3,
+    desc: '大件、未鉴定、套娃箱扎堆。',
+  },
+  {
+    id: 4, name: '离岸金库场', w: 10, h: 7, fill: [0.75, 0.90],
+    baseMin: 100000, baseMax: 350000, entry: 30000, rent: 150000,
+    cleanup: 120000, scale: 9,
+    desc: '一箱定生死，网格管理与眼力缺一不可。',
+  },
+];
+
+/* 标准模式：完全按策划案表格（场次价格 / 入场费 / 租金 / 解锁现金），
+   仅把物品价值密度放大到与价格同一量级，否则按案面数字无法形成正循环。 */
+const STANDARD_TUNE = {
+  1: { baseMin: 500, baseMax: 2500, entry: 200, rent: 1500, cleanup: 4000, scale: 0.50 },
+  2: { baseMin: 6000, baseMax: 25000, entry: 2500, rent: 15000, cleanup: 15000, scale: 2.50 },
+  3: { baseMin: 60000, baseMax: 250000, entry: 25000, rent: 120000, cleanup: 150000, scale: 15 },
+  4: { baseMin: 400000, baseMax: 1800000, entry: 150000, rent: 600000, cleanup: 800000, scale: 80 },
+};
+const SHAPES = {
+  '1x1': [[0, 0]],
+  '1x2': [[0, 0], [1, 0]],
+  '1x3': [[0, 0], [1, 0], [2, 0]],
+  '1x4': [[0, 0], [1, 0], [2, 0], [3, 0]],
+  '2x2': [[0, 0], [1, 0], [0, 1], [1, 1]],
+  '2x3': [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]],
+  'L4': [[0, 0], [0, 1], [0, 2], [1, 2]],
+  'T4': [[0, 0], [1, 0], [2, 0], [1, 1]],
+  'Z4': [[0, 0], [1, 0], [1, 1], [2, 1]],
+};
+
+/* 物品库：density = 单格价值密度（相对值，按场次 scale 放大） */
+const ITEMS = [
+  { id: 'I_101', name: '瑞士古董怀表', shape: '1x1', tag: '古董', density: 2200, kg: 0.3, appraisable: true },
+  { id: 'I_102', name: '整箱复古卡带', shape: '2x2', tag: '电子', density: 1400, kg: 1.2 },
+  { id: 'I_103', name: '限量高尔夫球包', shape: 'L4', tag: '奢品', density: 2300, kg: 4 },
+  { id: 'I_104', name: '工业液压钳', shape: 'T4', tag: '重工', density: 900, kg: 8 },
+  { id: 'I_105', name: '镀金武士刀盒', shape: '1x4', tag: '古董', density: 3000, kg: 2, appraisable: true },
+  { id: 'I_106', name: '绝版皮质沙发', shape: '2x3', tag: '奢品', density: 1300, kg: 9 },
+  { id: 'I_107', name: '军工密码保险箱', shape: '2x2', tag: '重工', density: 375, kg: 18, lock: true },
+  { id: 'I_108', name: '破损工业油桶', shape: 'Z4', tag: '危险', density: 0, kg: 22, danger: true },
+  { id: 'I_109', name: '明代青花瓷瓶', shape: '1x2', tag: '古董', density: 2600, kg: 4, appraisable: true },
+  { id: 'I_110', name: '铜制老望远镜', shape: '1x3', tag: '古董', density: 1900, kg: 3 },
+  { id: 'I_111', name: '报废柴油发电机', shape: '2x3', tag: '重工', density: 700, kg: 28 },
+  { id: 'I_112', name: '限量联名球鞋', shape: '1x2', tag: '奢品', density: 2100, kg: 1 },
+  { id: 'I_113', name: '走私威士忌', shape: '1x1', tag: '奢品', density: 1800, kg: 1.2 },
+  { id: 'I_114', name: '苏联军用电台', shape: '2x2', tag: '电子', density: 1500, kg: 7 },
+  { id: 'I_115', name: '断裂红木茶台', shape: '2x3', tag: '奢品', density: 600, kg: 14 },
+  { id: 'I_116', name: '象牙雕花梳', shape: '1x1', tag: '古董', density: 3200, kg: 0.2, rare: true, appraisable: true },
+  { id: 'I_117', name: '电子管功放机', shape: '2x2', tag: '电子', density: 1250, kg: 6 },
+  { id: 'I_118', name: '黄铜船舵', shape: '2x2', tag: '奢品', density: 1500, kg: 9, appraisable: true },
+  { id: 'I_119', name: '腐蚀化学品桶', shape: '1x2', tag: '危险', density: 0, kg: 20, danger: true },
+  { id: 'I_120', name: '旧轮胎堆', shape: '2x2', tag: '杂项', density: 250, kg: 16 },
+  { id: 'I_121', name: '生锈铁锚', shape: 'T4', tag: '重工', density: 500, kg: 30 },
+  { id: 'I_122', name: '古董留声机', shape: 'L4', tag: '古董', density: 2000, kg: 5, appraisable: true },
+  { id: 'I_123', name: '金条木箱', shape: '1x1', tag: '杂项', density: 6000, kg: 12, rare: true },
+  { id: 'I_124', name: '未署名油画', shape: '2x3', tag: '古董', density: 5000, kg: 4, rare: true, appraisable: true },
+];
+const DEF_BY_ID = {};
+ITEMS.forEach((d) => { DEF_BY_ID[d.id] = d; d.cellsCount = SHAPES[d.shape].length; });
+
+const TREASURE_IDS = ['I_123', 'I_124', 'I_116', 'I_101', 'I_109', 'I_118'];
+
+/* ---------------- 套装系列：全部入库且四邻接连成一片才生效 ---------------- */
+const SERIES = {
+  relics: { name: '海丝遗珍', tag: '古董', ids: ['I_101', 'I_109', 'I_116', 'I_124'], bonus: 0.25 },
+  radio: { name: '冷战电波', tag: '电子', ids: ['I_102', 'I_114', 'I_117'], bonus: 0.20 },
+  salon: { name: '上流客厅', tag: '奢品', ids: ['I_106', 'I_115', 'I_118', 'I_122'], bonus: 0.25 },
+  mech: { name: '废土机械', tag: '重工', ids: ['I_104', 'I_111', 'I_121'], bonus: 0.20 },
+};
+ITEMS.forEach((d) => {
+  d.series = null;
+  for (const key of Object.keys(SERIES)) {
+    if (SERIES[key].ids.indexOf(d.id) >= 0) d.series = key;
+  }
+});
+
+/* ---------------- 每日委托客户 ---------------- */
+const CONTRACT_CLIENTS = [
+  { name: '老陈', icon: '🧔', tags: ['古董', '重工'] },
+  { name: '铁皮杰克', icon: '🧢', tags: ['杂项', '重工'] },
+  { name: '维拉', icon: '🕶️', tags: ['奢品', '电子'] },
+  { name: '港口工会', icon: '⚓', tags: ['电子', '杂项'] },
+];
+
+/* ---------------- 每日事件 ---------------- */
+const DAY_EVENTS = [
+  { id: 'calm', name: '行情平静', icon: '🌤️', weight: 32, desc: '今日无额外影响。', mods: {} },
+  { id: 'collector', name: '收藏家来访', icon: '🏛️', weight: 14, desc: '古董类售价 +25%。', mods: { tag: { '古董': 0.25 } } },
+  { id: 'port', name: '港口罢工', icon: '🚢', weight: 14, desc: '电子类售价 -20%。', mods: { tag: { '电子': -0.20 } } },
+  { id: 'customs', name: '海关严查', icon: '🛃', weight: 12, desc: '危险品清理费 ×2。', mods: { cleanup: 2 } },
+  { id: 'hot', name: '拍卖热', icon: '🔥', weight: 12, desc: 'AI 跟价更凶，出价上限 +15%。', mods: { ai: 1.15 } },
+  { id: 'fake', name: '假货风波', icon: '🎭', weight: 10, desc: '未鉴定物品售价 -15%。', mods: { unappraised: -0.15 } },
+];
+
+/* ---------------- 鉴定难度 / 执照 ---------------- */
+const APPRAISAL_TIERS = {
+  common: { name: '普通', selfRate: 0.10, expertRate: 0.25, success: [1, 1, 1], multMin: 0.50, multMax: 2.50 },
+  hard: { name: '疑难', selfRate: 0.10, expertRate: 0.25, success: [0.55, 0.70, 0.85], multMin: 0.35, multMax: 4.00 },
+  expert: { name: '孤品', selfRate: 0.10, expertRate: 0.25, success: [0, 0, 0.50], multMin: 0.25, multMax: 6.00 },
+};
+const APPRAISAL_BY_ID = {
+  I_101: 'common', I_105: 'hard', I_109: 'hard',
+  I_116: 'expert', I_118: 'common', I_122: 'common', I_124: 'expert',
+};
+ITEMS.forEach((d) => { d.appraisal = APPRAISAL_BY_ID[d.id] || 'common'; });
+const LICENSE_TIERS = [
+  { level: 1, need: 0, label: '学徒', expertRate: 0.25 },
+  { level: 2, need: 4, label: '行家', expertRate: 0.23 },
+  { level: 3, need: 10, label: '权威', expertRate: 0.20 },
+];
+
+const TOOLS = [
+  { id: 'flash', name: '强光手电', price: 0, area: '2×2', icon: '🔦', desc: '永久揭开 2×2 迷雾，看清占格。' },
+  { id: 'metal', name: '金属探测器', price: 3500, area: '3×3', icon: '📡', desc: '蓝框标出 3×3 内的重工/电子/保险箱占格。' },
+  { id: 'thermal', name: '便携热成像仪', price: 18000, area: '全箱', icon: '🌡️', desc: '红框直接标出整箱危险品格。' },
+  { id: 'scope', name: '工业内窥镜', price: 120000, area: '3×3', icon: '🔬', desc: '金框标出 3×3 内的高价值占格。' },
+];
+const TOOL_BY_ID = {};
+TOOLS.forEach((t) => { TOOL_BY_ID[t.id] = t; });
+
+const PORTS = {
+  '古董': '香港荷李活道',
+  '电子': '深圳华强北',
+  '奢品': '米兰运河区',
+  '重工': '鲁尔工业区',
+  '危险': '墨西哥湾化工码头',
+  '杂项': '曼谷周末市场',
+};
+
+const AI_DEFS = [
+  { name: '老陈', icon: '🧔', desc: '退休古董商', aggr: 0.62 },
+  { name: '铁皮杰克', icon: '🧢', desc: '废品场老板', aggr: 0.86 },
+  { name: '维拉', icon: '🕶️', desc: '外贸掮客', aggr: 0.74 },
+];
+
+/* ---------------- 形状与旋转 ---------------- */
+const SHAPE_CACHE = {};
+function shapeCells(shapeName, rot) {
+  const key = shapeName + ':' + rot;
+  if (!SHAPE_CACHE[key]) {
+    let cells = SHAPES[shapeName].map((p) => [p[0], p[1]]);
+    for (let i = 0; i < rot; i++) cells = cells.map(([x, y]) => [-y, x]);
+    const minX = Math.min(...cells.map((p) => p[0]));
+    const minY = Math.min(...cells.map((p) => p[1]));
+    SHAPE_CACHE[key] = cells.map(([x, y]) => [x - minX, y - minY]);
+  }
+  return SHAPE_CACHE[key];
+}
+function shapeDims(shapeName, rot) {
+  const c = shapeCells(shapeName, rot);
+  return [Math.max(...c.map((p) => p[0])) + 1, Math.max(...c.map((p) => p[1])) + 1];
+}
+
+/* ---------------- 状态 ---------------- */
+let G = null;
+
+function newGame(mode) {
+  const m = MODES[mode] || MODES.demo;
+  G = {
+    mode: m.key,
+    phase: 'start',
+    day: 1,
+    cash: m.startCash || CFG.startCash,
+    target: m.target,
+    market: rollMarket(),
+    warehouseLevel: 1,
+    wItems: [],
+    wOcc: new Array(144).fill(-1),
+    tools: { flash: true, metal: false, thermal: false, scope: false },
+    toolUsed: {},
+    selectedTool: null,
+    venueId: 1,
+    containers: [],
+    boxIndex: 0,
+    container: null,
+    ai: [],
+    auction: null,
+    stash: [],
+    uid: 1,
+    selectedUid: null,
+    inspectLeft: 0,
+    modal: null,
+    dayIncome: 0,
+    daySpend: 0,
+    dayWins: 0,
+    rentPaid: 0,
+    freeEntry: false,
+    contracts: [],
+    forecast: null,
+    forecastResult: null,
+    dayEvent: null,
+    wRev: 0,
+    _seriesCache: { rev: -1, states: null },
+    license: { level: 1, xp: 0 },
+    notes: [],
+    stats: { boxesWon: 0, boxesSeen: 0, itemsSold: 0, contractsDone: 0 },
+  };
+}
+
+/* ---------------- 本地存档：只存跨日资产，读档回到当天晨间 ---------------- */
+const SAVE_KEY = 'container-wars-demo-save-v1';
+
+function saveSnapshot() {
+  try {
+    if (!G || G.phase === 'start' || G.phase === 'victory' || G.phase === 'gameover') return;
+    /* 拖拽期间物品暂时离板，写入会把它弄丢 */
+    if (G.drag) return;
+    const data = {
+      v: 3,
+      mode: G.mode,
+      day: G.phase === 'dayend' ? G.day + 1 : G.day,
+      cash: G.cash,
+      target: G.target,
+      market: G.market,
+      warehouseLevel: G.warehouseLevel,
+      tools: G.tools,
+      venueId: G.venueId,
+      stats: G.stats,
+      dayRolled: G.phase === 'dayend',
+      dayStarted: G.phase === 'inspect' || G.phase === 'auction' || G.phase === 'unbox' || G.phase === 'settle',
+      freeEntry: !!G.freeEntry,
+      contracts: G.contracts,
+      forecast: G.forecast,
+      forecastResult: G.forecastResult,
+      dayEvent: G.dayEvent,
+      license: G.license,
+      wItems: G.wItems.map(serializeItem),
+      stash: G.stash.map(serializeItem),
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch (err) { /* 隐私模式 / 存储满：静默忽略 */ }
+}
+
+function serializeItem(it) {
+  return {
+    uid: it.uid, defId: it.defId, name: it.name, shape: it.shape, tag: it.tag,
+    value: it.value, x: it.x, y: it.y, rot: it.rot,
+    appraised: it.appraised, unappraised: it.unappraised, mult: it.mult,
+    kg: it.kg, isDanger: it.isDanger, isLock: it.isLock, isRare: it.isRare,
+    appraisable: it.appraisable, series: it.series || null,
+    appraisalTier: it.appraisalTier || 'common',
+  };
+}
+
+function readSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || (d.v !== 1 && d.v !== 2 && d.v !== 3) || !Array.isArray(d.wItems)) return null;
+    return d;
+  } catch (err) { return null; }
+}
+
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (err) { /* ignore */ }
+}
+
+function rehydrateItem(src) {
+  if (!src || !SHAPES[src.shape]) return null;
+  const cells = SHAPES[src.shape].length;
+  const val = Number(src.value);
+  return {
+    uid: 0,
+    defId: src.defId,
+    name: src.name || '未知物品',
+    shape: src.shape,
+    tag: TAG_COLOR[src.tag] ? src.tag : '杂项',
+    cells,
+    value: Math.max(1, Number.isFinite(val) ? val : 1),
+    x: Number(src.x) || 0,
+    y: Number(src.y) || 0,
+    rot: ((Number(src.rot) || 0) % 4 + 4) % 4,
+    board: 'w',
+    appraised: !!src.appraised,
+    unappraised: !!src.unappraised,
+    mult: Number(src.mult) || 1,
+    kg: Number(src.kg) || cells,
+    isDanger: !!src.isDanger,
+    isLock: !!src.isLock,
+    isRare: !!src.isRare,
+    appraisable: !!src.appraisable,
+    series: src.series || (DEF_BY_ID[src.defId] ? DEF_BY_ID[src.defId].series : null) || null,
+    appraisalTier: src.appraisalTier || (DEF_BY_ID[src.defId] ? DEF_BY_ID[src.defId].appraisal : null) || 'common',
+  };
+}
+
+function resumeGame() {
+  const d = readSave();
+  if (!d) { toast('没有可用的存档'); return; }
+  newGame(MODES[d.mode] ? d.mode : 'demo');
+  G.phase = 'morning';
+  G.day = Math.max(1, Number(d.day) || 1);
+  G.cash = Number.isFinite(Number(d.cash)) ? Number(d.cash) : CFG.startCash;
+  G.target = Number(d.target) || MODES[G.mode].target;
+  G.market = (d.market && TAG_COLOR[d.market.up]) ? d.market : rollMarket();
+  G.freeEntry = !!d.freeEntry || (!!d.dayStarted && !d.dayRolled);
+  G.warehouseLevel = clamp(Number(d.warehouseLevel) || 1, 1, 3);
+  G.tools = Object.assign({ flash: true, metal: false, thermal: false, scope: false }, d.tools || {});
+  G.venueId = Number(d.venueId) || 1;
+  if (d.stats) G.stats = Object.assign(G.stats, d.stats);
+  G.license = { level: 1, xp: 0 };
+  if (d.license && Number.isFinite(Number(d.license.xp))) {
+    G.license.xp = Math.max(0, Number(d.license.xp));
+    G.license.level = G.license.xp >= 10 ? 3 : G.license.xp >= 4 ? 2 : 1;
+  }
+  G.contracts = Array.isArray(d.contracts) ? d.contracts : rollContracts(venue());
+  G.dayEvent = (d.dayEvent && d.dayEvent.id) ? d.dayEvent : rollDayEvent();
+  G.forecast = (d.forecast && d.forecast.tag) ? d.forecast : rollForecast();
+  G.forecastResult = d.forecastResult || null;
+  if (d.dayRolled) {
+    advanceMarketWithForecast();
+    setupDay();
+  }
+  G.wItems = [];
+  G.stash = [];
+  G.wOcc.fill(-1);
+  (d.wItems || []).forEach((src) => {
+    const it = rehydrateItem(src);
+    if (it) G.wItems.push(it);
+  });
+  (d.stash || []).forEach((src) => {
+    const it = rehydrateItem(src);
+    if (it) { it.board = 's'; it.x = 0; it.y = 0; G.stash.push(it); }
+  });
+  const allLoaded = G.wItems.concat(G.stash);
+  allLoaded.forEach((it, i) => { it.uid = i + 1; });
+  const kept = [];
+  G.wItems.forEach((it) => {
+    if (canPlace('w', it, it.x, it.y, it.rot).ok) {
+      markOcc('w', it, it.uid);
+      kept.push(it);
+    } else {
+      const spot = findSpot(it, 'w');
+      if (spot) {
+        it.x = spot.x; it.y = spot.y; it.rot = spot.rot;
+        markOcc('w', it, it.uid);
+        kept.push(it);
+      }
+    }
+  });
+  G.wItems = kept;
+  G.uid = G.wItems.concat(G.stash).reduce((m, it) => Math.max(m, it.uid), 0) + 1;
+  G.selectedUid = null;
+  G.selectedTool = null;
+  G.toolUsed = {};
+  G.containers = [];
+  G.container = null;
+  G.auction = null;
+  G.modal = null;
+  G.dayIncome = 0;
+  G.daySpend = 0;
+  G.dayWins = 0;
+  if (G.cash < venueOf(1, G.mode).entry && G.wItems.length === 0 && G.stash.length === 0) {
+    G.phase = 'gameover';
+    clearSave();
+    render();
+    return;
+  }
+  render();
+  toast('已读取存档：第 ' + G.day + ' 天 · 仓库 ' + G.wItems.length + ' 件');
+}
+
+function rollMarket() {
+  const up = pick(TAGS);
+  const down = pick(TAGS.filter((t) => t !== up));
+  return {
+    up,
+    upPct: rndi(30, 60),
+    down,
+    downPct: rndi(20, 30),
+  };
+}
+function marketMult(tag) {
+  if (!G) return 1;
+  let m = 1;
+  if (tag === G.market.up) m += G.market.upPct / 100;
+  if (tag === G.market.down) m -= G.market.downPct / 100;
+  const ev = G.dayEvent && G.dayEvent.mods;
+  if (ev && ev.tag && ev.tag[tag]) m += ev.tag[tag];
+  return clamp(m, 0.25, 2.5);
+}
+
+/* 套装：全部 distinct 成员都在仓库，且四邻接连成一片才生效 */
+function seriesStates() {
+  if (!G) return {};
+  if (G._seriesCache && G._seriesCache.rev === G.wRev && G._seriesCache.states) return G._seriesCache.states;
+  const states = {};
+  const keys = Object.keys(SERIES);
+  const neighbors = new Map();
+  const seriesItems = G.wItems.filter((it) => it.series);
+  seriesItems.forEach((it) => neighbors.set(it.uid, new Set()));
+  for (const it of seriesItems) {
+    const set = neighbors.get(it.uid);
+    for (const [cx, cy] of shapeCells(it.shape, it.rot)) {
+      const gx = it.x + cx, gy = it.y + cy;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = gx + dx, ny = gy + dy;
+        if (nx < 0 || ny < 0 || nx > 11 || ny > 11) continue;
+        const uid = G.wOcc[ny * 12 + nx];
+        if (uid >= 0 && uid !== it.uid) {
+          set.add(uid);
+          if (!neighbors.has(uid)) neighbors.set(uid, new Set());
+          neighbors.get(uid).add(it.uid);
+        }
+      }
+    }
+  }
+  for (const key of keys) {
+    const def = SERIES[key];
+    const members = G.wItems.filter((it) => it.series === key);
+    const presentIds = new Set(members.map((it) => it.defId));
+    const present = def.ids.filter((id) => presentIds.has(id)).length;
+    let connected = false;
+    if (present === def.ids.length && members.length) {
+      const memberUids = new Set(members.map((it) => it.uid));
+      const seen = new Set([members[0].uid]);
+      const stack = [members[0].uid];
+      while (stack.length) {
+        const u = stack.pop();
+        const ns = neighbors.get(u);
+        if (!ns) continue;
+        ns.forEach((v) => {
+          if (memberUids.has(v) && !seen.has(v)) { seen.add(v); stack.push(v); }
+        });
+      }
+      connected = seen.size === memberUids.size;
+    }
+    states[key] = {
+      key, name: def.name, tag: def.tag, total: def.ids.length,
+      present, connected, active: present === def.ids.length && connected, bonus: def.bonus,
+    };
+  }
+  G._seriesCache = { rev: G.wRev, states };
+  return states;
+}
+
+function setBonusFor(it) {
+  if (!it || it.board !== 'w' || !it.series) return 0;
+  const st = seriesStates()[it.series];
+  return st && st.active ? st.bonus : 0;
+}
+
+function salePrice(it) {
+  let mult = marketMult(it.tag);
+  const ev = G.dayEvent && G.dayEvent.mods;
+  if (it.unappraised && ev && ev.unappraised) mult += ev.unappraised;
+  mult = clamp(mult, 0.1, 2.5);
+  return Math.round(it.value * mult * (1 + setBonusFor(it)));
+}
+
+function quickSellPrice(it) {
+  return Math.round(it.value * CFG.quickSellRate);
+}
+
+/* ---------------- 每日委托 / 事件 / 预告 ---------------- */
+function rollDayEvent() {
+  return wpick(DAY_EVENTS, DAY_EVENTS.map((e) => e.weight));
+}
+function rollForecast() {
+  return {
+    tag: pick(TAGS.filter((t) => t !== '危险')),
+    pct: rndi(25, 55),
+    hit: Math.random() < 0.6,
+  };
+}
+function rollContracts(v) {
+  const clients = shuffle(CONTRACT_CLIENTS).slice(0, 2);
+  let usedTag = null;
+  return clients.map((cl, i) => {
+    let tag = pick(cl.tags);
+    if (usedTag && tag === usedTag) {
+      const alt = cl.tags.find((t) => t !== usedTag);
+      if (alt) tag = alt;
+    }
+    usedTag = tag;
+    return {
+      id: 'C' + G.day + '_' + i,
+      client: cl.name,
+      icon: cl.icon,
+      tag,
+      minCells: pick([1, 2, 2, 3, 4]),
+      minValue: roundNice(v.baseMin * rnd(0.8, 1.5)),
+      bonus: roundNice(v.baseMin * rnd(0.2, 0.4)),
+      status: 'open',
+    };
+  });
+}
+function contractMatches(c, it) {
+  return !!(c && it && c.status === 'open' && (it.board === 'w' || it.board === 'c') &&
+    !it.isDanger && it.tag === c.tag && it.cells >= c.minCells && it.value >= c.minValue);
+}
+function contractReward(c, it) {
+  return Math.round(it.value * 1.2) + c.bonus;
+}
+function setupDay() {
+  G.dayEvent = rollDayEvent();
+  G.contracts = rollContracts(venue());
+  G.forecast = rollForecast();
+}
+function advanceMarketWithForecast() {
+  const prev = G.forecast;
+  G.market = rollMarket();
+  if (prev && prev.hit) {
+    G.market.up = prev.tag;
+    G.market.upPct = prev.pct;
+    G.market.down = pick(TAGS.filter((t) => t !== prev.tag));
+    G.market.downPct = rndi(20, 30);
+  }
+  G.forecastResult = prev ? { tag: prev.tag, hit: G.market.up === prev.tag, pct: prev.pct } : null;
+}
+function deliverContract(cid, uid) {
+  const c = (G.contracts || []).find((x) => x.id === cid);
+  const it = findItemByRaw(uid);
+  if (!c || !it) { toast('委托已失效'); return; }
+  if (!contractMatches(c, it)) { toast('这件物品不符合委托条件'); return; }
+  const reward = contractReward(c, it);
+  removeItem(it);
+  if (G.selectedUid === it.uid) G.selectedUid = null;
+  c.status = 'done';
+  G.stats.contractsDone = (G.stats.contractsDone || 0) + 1;
+  gain(reward, '交付委托 · ' + c.client);
+  toast('交付给 ' + c.client + '，获得 ' + fmtC(reward));
+  render();
+}
+function seriesSummaryHTML() {
+  return '<div class="setstrip"><span class="mini" style="align-self:center;margin-right:2px">套装</span>' + Object.values(seriesStates()).map((s) =>
+    `<span class="setchip ${s.active ? 'on' : ''}">${s.name} ${s.present}/${s.total}${s.active ? ' +' + Math.round(s.bonus * 100) + '%' : ''}</span>`
+  ).join('') + '</div>';
+}
+function contractsHTML(compact) {
+  if (!G.contracts || !G.contracts.length) return '<p class="hint">今日没有委托。</p>';
+  return `<div class="contracts ${compact ? 'compact' : ''}">` + G.contracts.map((c) => `
+    <div class="contract-card ${c.status}">
+      <div class="cc-head"><span class="cc-ico">${c.icon}</span><b>${esc(c.client)}</b><span class="badge ${c.status === 'done' ? 'seton' : 'setoff'}">${c.status === 'done' ? '已完成' : '进行中'}</span></div>
+      <div class="cc-req">求购 <b style="color:${TAG_COLOR[c.tag]}">${c.tag}</b> · 占格 ≥ ${c.minCells} · 估值 ≥ ${fmtC(c.minValue)}</div>
+      <div class="cc-reward">报酬 = 交付物估值 × 1.2 + ${fmtC(c.bonus)}</div>
+    </div>`).join('') + '</div>';
+}
+
+function venueOf(id, mode) {
+  const base = VENUES.find((v) => v.id === id) || VENUES[0];
+  if ((mode || (G && G.mode)) === 'standard') return Object.assign({}, base, STANDARD_TUNE[id] || {});
+  return base;
+}
+function venue() { return venueOf(G.venueId, G.mode); }
+function unlockFor(v) { return MODES[G.mode].unlocks[v.id - 1]; }
+function venueUnlocked(v) { return G.cash >= unlockFor(v); }
+function isUnlocked(x, y, lvl) {
+  const L = lvl || G.warehouseLevel;
+  if (L >= 3) return x >= 0 && x <= 11 && y >= 0 && y <= 11;
+  if (L === 2) return x >= 1 && x <= 10 && y >= 1 && y <= 10;
+  return x >= 2 && x <= 9 && y >= 2 && y <= 9;
+}
+function unlockedCount(lvl) {
+  const L = lvl || G.warehouseLevel;
+  return L === 3 ? 144 : L === 2 ? 100 : 64;
+}
+
+/* ---------------- 网格读写 ---------------- */
+function wIdx(x, y) { return y * 12 + x; }
+function cIdx(x, y) { return y * G.container.w + x; }
+function boardOf(board) { return board === 'w' ? 'w' : 'c'; }
+function listOf(board) {
+  if (board === 'w') return G.wItems;
+  if (board === 'c') return G.container.items;
+  return G.stash;
+}
+function occGet(board, x, y) {
+  if (board === 'w') return G.wOcc[wIdx(x, y)];
+  return G.container.occ[cIdx(x, y)];
+}
+function findItem(uid) {
+  if (G.drag && G.drag.item.uid === uid) return G.drag.item;
+  let it = G.wItems.find((i) => i.uid === uid);
+  if (it) return it;
+  if (G.container) {
+    it = G.container.items.find((i) => i.uid === uid);
+    if (it) return it;
+  }
+  return G.stash.find((i) => i.uid === uid) || null;
+}
+function findItemByRaw(uid) {
+  let it = G.wItems.find((i) => i.uid === uid);
+  if (it) return it;
+  if (G.container) {
+    it = G.container.items.find((i) => i.uid === uid);
+    if (it) return it;
+  }
+  return G.stash.find((i) => i.uid === uid) || null;
+}
+
+function canFit(occ, w, h, shapeName, rot, x, y) {
+  for (const [cx, cy] of shapeCells(shapeName, rot)) {
+    const gx = x + cx, gy = y + cy;
+    if (gx < 0 || gy < 0 || gx >= w || gy >= h) return false;
+    if (occ[gy * w + gx] >= 0) return false;
+  }
+  return true;
+}
+
+function canPlace(board, item, x, y, rot) {
+  const cells = shapeCells(item.shape, rot == null ? item.rot : rot);
+  const overlaps = [];
+  for (const [cx, cy] of cells) {
+    const gx = x + cx, gy = y + cy;
+    if (board === 'w') {
+      if (gx < 0 || gy < 0 || gx > 11 || gy > 11) return { ok: false, reason: '越界', overlaps: [] };
+      if (!isUnlocked(gx, gy)) return { ok: false, reason: '未解锁区', overlaps: [] };
+      const uid = G.wOcc[wIdx(gx, gy)];
+      if (uid >= 0 && uid !== item.uid && overlaps.indexOf(uid) < 0) overlaps.push(uid);
+    } else {
+      const c = G.container;
+      if (!c) return { ok: false, reason: '无集装箱', overlaps: [] };
+      if (gx < 0 || gy < 0 || gx >= c.w || gy >= c.h) return { ok: false, reason: '越界', overlaps: [] };
+      const uid = c.occ[gy * c.w + gx];
+      if (uid >= 0 && uid !== item.uid && overlaps.indexOf(uid) < 0) overlaps.push(uid);
+    }
+  }
+  if (!overlaps.length) return { ok: true, overlaps: [] };
+  if (board === 'w' && overlaps.length === 1) return { ok: false, swap: true, overlaps, reason: '可置换' };
+  return { ok: false, overlaps, reason: '重叠' };
+}
+
+function markOcc(board, item, value) {
+  for (const [cx, cy] of shapeCells(item.shape, item.rot)) {
+    if (board === 'w') {
+      const gx = item.x + cx, gy = item.y + cy;
+      if (gx >= 0 && gy >= 0 && gx < 12 && gy < 12) G.wOcc[wIdx(gx, gy)] = value;
+    } else {
+      const gx = item.x + cx, gy = item.y + cy;
+      if (gx >= 0 && gy >= 0 && gx < G.container.w && gy < G.container.h) G.container.occ[cIdx(gx, gy)] = value;
+    }
+  }
+}
+
+function placeItem(board, item, x, y, rot) {
+  if (item.board) removeItem(item, true);
+  item.board = board;
+  item.x = x;
+  item.y = y;
+  item.rot = rot;
+  if (board === 'w') {
+    if (G.wItems.indexOf(item) < 0) G.wItems.push(item);
+  } else if (board === 'c') {
+    if (G.container.items.indexOf(item) < 0) G.container.items.push(item);
+  } else {
+    if (G.stash.indexOf(item) < 0) G.stash.push(item);
+    return;
+  }
+  markOcc(board, item, item.uid);
+  if (board === 'w') G.wRev++;
+}
+
+function removeItem(item, quiet) {
+  if (!item || !item.board) return;
+  const board = item.board;
+  markOcc(board, item, -1);
+  if (board === 'w') G.wItems = G.wItems.filter((i) => i !== item);
+  else if (board === 'c') G.container.items = G.container.items.filter((i) => i !== item);
+  else G.stash = G.stash.filter((i) => i !== item);
+  item.board = null;
+  if (board === 'w') G.wRev++;
+  if (!quiet) { /* reserved */ }
+}
+
+function findSpot(item, board) {
+  board = board || 'w';
+  for (let rot = 0; rot < 4; rot++) {
+    const [sw, sh] = shapeDims(item.shape, rot);
+    for (let y = 0; y + sh <= 12; y++) {
+      for (let x = 0; x + sw <= 12; x++) {
+        if (canPlace('w', item, x, y, rot).ok) return { x, y, rot };
+      }
+    }
+  }
+  return null;
+}
+
+function stashAdd(item) {
+  if (item.board) removeItem(item);
+  item.board = 's';
+  item.x = 0; item.y = 0;
+  G.stash.push(item);
+}
+
+/* ---------------- 物品生成 ---------------- */
+function rollMultiplier(tierKey) {
+  const tier = APPRAISAL_TIERS[tierKey] || APPRAISAL_TIERS.common;
+  const r = Math.random();
+  let m;
+  if (r < 0.28) m = rnd(0.35, 0.80);
+  else if (r < 0.75) m = rnd(0.95, 1.70);
+  else if (r < 0.94) m = rnd(1.80, 2.80);
+  else m = rnd(3.00, 4.50);
+  if (tierKey === 'expert') m *= 1.25;
+  return +clamp(m, tier.multMin, tier.multMax).toFixed(2);
+}
+
+function makeItem(defId, v) {
+  const def = DEF_BY_ID[defId];
+  const cells = SHAPES[def.shape].length;
+  const raw = def.danger ? 0 : def.density * cells * v.scale * rnd(0.86, 1.14);
+  const item = {
+    uid: G.uid++,
+    defId,
+    name: def.name,
+    shape: def.shape,
+    tag: def.tag,
+    cells,
+    value: Math.max(def.danger ? 0 : 1, Math.round(raw)),
+    x: 0, y: 0, rot: 0, board: null,
+    appraised: false,
+    unappraised: false,
+    mult: 1,
+    kg: def.kg * cells,
+    isDanger: !!def.danger,
+    isLock: !!def.lock,
+    isRare: !!def.rare,
+    appraisable: !!def.appraisable,
+    series: def.series || null,
+    appraisalTier: def.appraisal || 'common',
+    defIdRef: def.id,
+  };
+  if (def.appraisable && !def.danger && Math.random() < 0.4) {
+    item.unappraised = true;
+    item.mult = rollMultiplier(item.appraisalTier);
+  }
+  return item;
+}
+
+/* ---------------- 集装箱生成（FFD 反推 + 双约束） ---------------- */
+function genContainer(v) {
+  const w = v.w, h = v.h;
+  const occ = new Array(w * h).fill(-1);
+  const items = [];
+  const targetCells = Math.round(w * h * rnd(v.fill[0], v.fill[1]));
+  let filled = 0, big = 0, danger = 0, guard = 0;
+  const positions = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) positions.push([x, y]);
+
+  while (filled < targetCells && guard++ < 80) {
+    const remain = targetCells - filled;
+    const cands = ITEMS.filter((d) => {
+      const c = SHAPES[d.shape].length;
+      if (c > remain) return false;
+      if (d.danger && danger >= 1) return false;
+      if (c >= 5 && big >= 2) return false;
+      if (d.rare && Math.random() > 0.18) return false;
+      return true;
+    });
+    if (!cands.length) break;
+    const def = pick(cands);
+    const area = SHAPES[def.shape].length;
+    const it = makeItem(def.id, v);
+    let placed = false;
+    const rots = shuffle([0, 1, 2, 3]);
+    const pos = shuffle(positions);
+    for (const rot of rots) {
+      const [sw, sh] = shapeDims(def.shape, rot);
+      for (const [x, y] of pos) {
+        if (x + sw > w || y + sh > h) continue;
+        if (!canFit(occ, w, h, def.shape, rot, x, y)) continue;
+        it.x = x; it.y = y; it.rot = rot;
+        for (const [cx, cy] of shapeCells(def.shape, rot)) occ[(y + cy) * w + (x + cx)] = it.uid;
+        items.push(it);
+        filled += area;
+        if (area >= 5) big++;
+        if (def.danger) danger++;
+        placed = true;
+        break;
+      }
+      if (placed) break;
+    }
+  }
+
+  /* 兜底：用 1×1 小件把碎洞补到目标填充率 */
+  const fillers = ITEMS.filter((d) => SHAPES[d.shape].length === 1 && !d.danger);
+  let tries = 0;
+  while (filled < targetCells && tries++ < 220) {
+    const free = [];
+    for (let i = 0; i < w * h; i++) if (occ[i] < 0) free.push(i);
+    if (!free.length) break;
+    const idx = pick(free);
+    const def = pick(fillers);
+    const it = makeItem(def.id, v);
+    it.x = idx % w; it.y = Math.floor(idx / w); it.rot = 0;
+    occ[idx] = it.uid;
+    items.push(it);
+    filled++;
+  }
+
+  /* 保证有货可卖 */
+  if (!items.some((i) => i.value > 0)) {
+    const def = pick(fillers);
+    const it = makeItem(def.id, v);
+    it.x = 0; it.y = 0; it.rot = 0;
+    occ[0] = it.uid;
+    items.push(it);
+  }
+
+  const raw = items.reduce((s, it) => s + it.value, 0);
+  const tier = wpick(TIERS, TIERS.map((t) => t.w));
+  let base = roundNice(raw / tier.margin);
+  base = Math.round(clamp(base, v.baseMin, v.baseMax));
+
+  /* 运单：真实重量 + 主导货源 */
+  const weight = items.reduce((s, it) => s + it.kg, 0);
+  const tagValue = {};
+  items.forEach((it) => { if (it.value > 0) tagValue[it.tag] = (tagValue[it.tag] || 0) + it.value; });
+  const mainTag = Object.keys(tagValue).sort((a, b) => tagValue[b] - tagValue[a])[0] || '杂项';
+  const waybill = {
+    port: PORTS[mainTag] || PORTS['杂项'],
+    mainTag,
+    weightLo: Math.max(1, Math.round(weight * 0.90)),
+    weightHi: Math.max(2, Math.round(weight * 1.10)),
+    days: rndi(3, 45),
+  };
+
+  const revealed = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) revealed[y * w + 0] = 1;
+
+  items.forEach((it) => { it.board = 'c'; });
+
+  return {
+    w, h, occ, items, revealed,
+    basePrice: base,
+    raw,
+    tier,
+    waybill,
+    cleanup: v.cleanup,
+    venueId: v.id,
+  };
+}
+
+/* ---------------- 每日 / 每箱流程 ---------------- */
+function makeAIs(v) {
+  const mid = (v.baseMin + v.baseMax) / 2;
+  return AI_DEFS.map((d) => ({
+    name: d.name,
+    icon: d.icon,
+    desc: d.desc,
+    aggr: d.aggr,
+    cash: Math.round(roundNice(mid * rnd(1.7, 3.0))),
+    maxBid: 0,
+    out: false,
+    nextAt: 0,
+    last: 0,
+  }));
+}
+
+function beginDay(force) {
+  if (G.phase !== 'morning') return;
+  const v = venue();
+  if (G.cash < v.entry) { toast('现金不足，付不起 ' + fmtC(v.entry) + ' 的入场费'); return; }
+  const avgBase = (v.baseMin + v.baseMax) / 2;
+  if (!force && G.cash < v.entry + avgBase * 0.75) {
+    openModal(`
+      <h3>现金偏紧</h3>
+      <p>这个场次的平均起拍价约 <b style="color:#f3e7ce">${fmtC(avgBase)}</b>，你现在只有 <b style="color:#f3e7ce">${fmtC(G.cash)}</b>。</p>
+      <p>付完 ${fmtC(v.entry)} 入场费后可能抢不到箱，建议先回低一级场次攒钱。</p>
+      <p class="mini">仍然入场也可以：如果所有箱子都超出预算，就当交学费。</p>
+    `, [
+      { label: '回去再攒攒', act: 'close-modal', cls: 'ghost' },
+      { label: '仍然入场', act: 'begin-day-force', cls: 'gold' },
+    ]);
+    return;
+  }
+  if (G.freeEntry) {
+    G.freeEntry = false;
+    toast('读档续玩：本日入场费已在存档前支付');
+  } else {
+    spend(v.entry, v.name + ' 入场费');
+  }
+  G.containers = [genContainer(v), genContainer(v), genContainer(v)];
+  G.ai = makeAIs(v);
+  G.boxIndex = 0;
+  G.dayWins = 0;
+  G.stats.boxesSeen = 0;
+  startBox();
+}
+
+function startBox() {
+  const c = G.containers[G.boxIndex];
+  G.container = c;
+  G.phase = 'inspect';
+  G.inspectLeft = CFG.inspectSeconds * 1000;
+  G.toolUsed = {};
+  G.selectedTool = null;
+  G.selectedUid = null;
+  G.stats.boxesSeen++;
+  render();
+  toast('第 ' + (G.boxIndex + 1) + ' 箱：先侦查，再竞拍');
+}
+
+function startAuction() {
+  if (G.phase !== 'inspect') return;
+  const c = G.container;
+  G.phase = 'auction';
+  const base = c.basePrice;
+  const step = Math.max(10, roundNice(base * 0.05));
+  G.auction = {
+    base,
+    step,
+    price: 0,
+    leader: null,
+    time: CFG.auctionSeconds * 1000,
+    maxTime: CFG.auctionSeconds * 1000,
+    active: true,
+    passed: false,
+    logs: ['拍卖师：第 ' + (G.boxIndex + 1) + ' 箱，' + fmtC(base) + ' 起拍，5 秒落槌！'],
+    nextAt: [],
+    out: [],
+    ended: false,
+  };
+  const aiMod = (G.dayEvent && G.dayEvent.mods && G.dayEvent.mods.ai) || 1;
+  G.ai.forEach((ai) => {
+    /* AI 估值带噪声：多数时候偏保守，偶尔“上头” */
+    const mood = Math.random() < 0.16 ? 1.35 : 1;
+    const est = c.raw * rnd(0.34, 0.82) * mood * (0.9 + ai.aggr * 0.25) * aiMod;
+    ai.maxBid = Math.min(ai.cash, Math.round(est));
+    ai.out = false;
+    ai.last = 0;
+    G.auction.nextAt.push(performance.now() + rnd(500, 2400));
+    G.auction.out.push(false);
+  });
+  render();
+}
+
+function placeBid(who, amount) {
+  const A = G.auction;
+  if (!A || !A.active) return;
+  A.price = amount;
+  A.leader = who;
+  A.time = CFG.bidResetSeconds * 1000;
+  A.maxTime = Math.max(A.maxTime, A.time);
+  const nm = who === 0 ? '你' : G.ai[who - 1].name;
+  A.logs.unshift(nm + ' 出价 ' + fmtC(amount));
+  if (A.logs.length > 40) A.logs.pop();
+  G.ai.forEach((ai, i) => {
+    if (amount >= ai.maxBid) {
+      ai.out = true;
+      A.out[i] = true;
+    }
+  });
+}
+
+function playerBid(kind) {
+  const A = G.auction;
+  if (!A || !A.active || A.passed || A.leader === 0) return;
+  let amount;
+  if (A.leader === null) {
+    amount = kind === 'large' ? A.base + A.step * 2 : A.base;
+  } else {
+    amount = A.price + (kind === 'large' ? A.step * 3 : A.step);
+  }
+  if (amount > G.cash) { toast('现金不足'); return; }
+  placeBid(0, amount);
+  render();
+}
+
+function playerPass() {
+  const A = G.auction;
+  if (!A || !A.active) return;
+  A.passed = true;
+  A.logs.unshift('你 放弃举牌');
+  render();
+}
+
+function auctionTick() {
+  const A = G.auction;
+  if (!A || !A.active) return;
+  if (G.modal) return;
+  A.time -= 100;
+  const now = performance.now();
+  let dirty = false;
+  G.ai.forEach((ai, i) => {
+    if (ai.out || A.out[i]) return;
+    if (now < A.nextAt[i]) return;
+    A.nextAt[i] = now + rnd(650, 2100);
+    if (A.leader === i + 1) return;
+    const amount = A.price === 0 ? A.base : A.price + A.step;
+    if (amount <= ai.maxBid && amount <= ai.cash && Math.random() < 0.80) {
+      placeBid(i + 1, amount);
+      ai.last = amount;
+      dirty = true;
+    } else {
+      ai.out = true;
+      A.out[i] = true;
+    }
+  });
+  if (dirty) render();
+  syncAuction();
+  if (A.time <= 0) settleAuction();
+}
+
+function settleAuction() {
+  const A = G.auction;
+  if (!A || !A.active) return;
+  A.active = false;
+  A.ended = true;
+  if (A.leader === null) {
+    openModal(`
+      <h3>流拍</h3>
+      <p>全场无人出价，拍卖师把第 ${G.boxIndex + 1} 箱推回了货架。</p>
+      <p class="mini">没有损失，但今天少了一次开箱机会。</p>
+    `, [{ label: '继续 →', act: 'after-auction', cls: 'gold' }]);
+    render();
+    return;
+  }
+  if (A.leader === 0) {
+    spend(A.price, '拍下第 ' + (G.boxIndex + 1) + ' 箱');
+    G.stats.boxesWon++;
+    G.dayWins++;
+    startUnbox();
+    return;
+  }
+  const ai = G.ai[A.leader - 1];
+  ai.cash -= A.price;
+  openModal(`
+    <h3>${ai.name} 拿下了这一箱</h3>
+    <div class="big">${fmtC(A.price)}</div>
+    <p>${ai.desc}，举牌时看起来很笃定。箱子里是什么，你只能等下一箱了。</p>
+    <p class="mini">对手剩余现金 ${fmtC(ai.cash)} · 今日对手现金池共享消耗</p>
+  `, [{ label: '继续 →', act: 'after-auction', cls: 'gold' }]);
+  render();
+}
+
+function afterAuctionAction() {
+  G.modal = null;
+  if (G.boxIndex >= 2) { dayEnd(); return; }
+  G.boxIndex++;
+  startBox();
+}
+
+function startUnbox() {
+  const c = G.container;
+  c.revealed.fill(1);
+  const dangers = c.items.filter((it) => it.isDanger);
+  const cleanupMod = (G.dayEvent && G.dayEvent.mods && G.dayEvent.mods.cleanup) || 1;
+  let fee = 0;
+  dangers.forEach((it) => {
+    fee += c.cleanup * cleanupMod;
+    removeItem(it);
+  });
+  if (fee > 0) spend(fee, '危险品环保清理费 ×' + dangers.length);
+  G.unboxInfo = { dangers: dangers.length, fee, cleanupMod };
+  G.phase = 'unbox';
+  render();
+  setTimeout(() => {
+    if (G.phase === 'unbox' && !G.modal) { G.phase = 'settle'; render(); }
+  }, 2100);
+}
+
+function nextBox() {
+  if (G.container && G.container.items.length > 0) {
+    toast('集装箱里还有 ' + G.container.items.length + ' 件物品没处理');
+    return;
+  }
+  if (G.stash.length > 0) {
+    toast('临时暂存槽里还有物品，先安置掉');
+    return;
+  }
+  if (G.boxIndex >= 2) { dayEnd(); return; }
+  G.boxIndex++;
+  startBox();
+}
+
+function dayEnd() {
+  G.phase = 'dayend';
+  let rent = 0;
+  if (G.day % CFG.rentEvery === 0) rent = venue().rent;
+  if (rent > 0) spend(rent, '第 ' + G.day + ' 天周期租金');
+  G.rentPaid = rent;
+  if (G.cash < 0) { emergencyModal(); return; }
+  finishDay(rent);
+}
+
+function finishDay(rent) {
+  if (G.cash >= G.target) { G.phase = 'victory'; clearSave(); render(); return; }
+  openModal(dayReportHTML(rent), [
+    { label: '进入第 ' + (G.day + 1) + ' 天', act: 'next-day', cls: 'gold' },
+  ], true);
+}
+
+function dayReportHTML(rent) {
+  const v = venue();
+  const wVal = G.wItems.reduce((s, it) => s + salePrice(it), 0);
+  const net = G.dayIncome - G.daySpend;
+  const cDone = (G.contracts || []).filter((c) => c.status === 'done').length;
+  const cOpen = (G.contracts || []).filter((c) => c.status === 'open').length;
+  const evName = G.dayEvent ? G.dayEvent.name : '—';
+  const fr = G.forecastResult;
+  const activeSets = Object.values(seriesStates()).filter((s) => s.active).length;
+  return `
+    <h3>第 ${G.day} 天 · 日结报表</h3>
+    <p class="mini">${v.name} · 已拍 ${G.stats.boxesWon} 箱 · 仓库 Lv.${G.warehouseLevel}</p>
+    <div class="rows">
+      <div class="mrow"><span>今日收入（卖货/回款）</span><b class="pos">+${fmtC(G.dayIncome)}</b></div>
+      <div class="mrow"><span>今日支出（入场/竞价/费用）</span><b class="neg">-${fmtC(G.daySpend)}</b></div>
+      <div class="mrow"><span>${rent > 0 ? '已扣 7 天周期租金' : '本日无周期租金'}</span><b class="${rent > 0 ? 'neg' : ''}">${rent > 0 ? '-' + fmtC(rent) : '—'}</b></div>
+      <div class="mrow"><span>今日净收益</span><b class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmtC(net)}</b></div>
+      <div class="mrow"><span>现金余额</span><b>${fmtC(G.cash)}</b></div>
+      <div class="mrow"><span>仓库囤货（按今日行情估值）</span><b>${fmtC(wVal)} · ${G.wItems.length} 件</b></div>
+      <div class="mrow"><span>今日委托</span><b>完成 ${cDone} / 未完成 ${cOpen}</b></div>
+      <div class="mrow"><span>连通套装</span><b>${activeSets} 组</b></div>
+      <div class="mrow"><span>当日事件</span><b>${evName}</b></div>
+      <div class="mrow"><span>昨日预告</span><b>${fr ? fr.tag + (fr.hit ? ' 命中' : ' 落空') : '—'}</b></div>
+      <div class="mrow"><span>鉴定执照</span><b>Lv.${licenseInfo().level} · 成功 ${G.license.xp} 次</b></div>
+      <div class="mrow"><span>通关目标</span><b>${fmtC(G.target)}（${(clamp(G.cash / G.target, 0, 1) * 100).toFixed(1)}%）</b></div>
+    </div>
+  `;
+}
+
+function nextDay() {
+  G.modal = null;
+  G.day++;
+  advanceMarketWithForecast();
+  setupDay();
+  G.dayIncome = 0;
+  G.daySpend = 0;
+  G.dayWins = 0;
+  G.rentPaid = 0;
+  G.containers = [];
+  G.container = null;
+  G.auction = null;
+  G.selectedUid = null;
+  G.selectedTool = null;
+  G.phase = 'morning';
+  /* 软锁保护：连最低场次入场费都付不起，且仓库没有可卖的货 → 直接结算破产 */
+  const minEntry = venueOf(1, G.mode).entry;
+  if (G.cash < minEntry && G.wItems.length === 0) {
+    G.phase = 'gameover';
+    clearSave();
+    render();
+    return;
+  }
+  render();
+  toast('第 ' + G.day + ' 天 · 新行情已刷新');
+}
+
+function emergencyModal() {
+  openModal(`
+    <h3 class="warn">现金为负 · 紧急清仓</h3>
+    <p>租金/清理费把你打穿了。仓库里的货必须立刻变现，否则宣布破产。</p>
+    <div class="rows">
+      <div class="mrow"><span>当前现金</span><b class="neg">${fmtC(G.cash)}</b></div>
+      <div class="mrow"><span>仓库可出手</span><b>${G.wItems.length} 件</b></div>
+    </div>
+  `, [
+    { label: '全部快卖（75%）', act: 'emergency-sell', cls: 'red' },
+    { label: '宣告破产', act: 'declare-bankrupt', cls: 'ghost' },
+  ], true);
+}
+
+function emergencySell() {
+  const items = G.wItems.slice();
+  let got = 0;
+  items.forEach((it) => {
+    const p = quickSellPrice(it);
+    got += p;
+    removeItem(it);
+  });
+  gain(got, '紧急清仓回款');
+  if (G.cash >= 0) {
+    G.modal = null;
+    toast('清仓回款 ' + fmtC(got) + '，暂时躲过一劫');
+    finishDay(G.rentPaid);
+  } else {
+    G.phase = 'gameover';
+    G.modal = null;
+    clearSave();
+    render();
+  }
+}
+
+function declareBankrupt() {
+  G.modal = null;
+  clearSave();
+  G.phase = 'gameover';
+  render();
+}
+
+/* ---------------- 资产操作 ---------------- */
+function gain(n, label) {
+  n = Math.round(n);
+  G.cash += n;
+  G.dayIncome += n;
+  if (label) pushNote('+' + fmtC(n) + ' · ' + label);
+}
+function spend(n, label) {
+  n = Math.round(n);
+  G.cash -= n;
+  G.daySpend += n;
+  if (label) pushNote('-' + fmtC(n) + ' · ' + label);
+}
+function pushNote(s) {
+  G.notes.unshift(s);
+  if (G.notes.length > 60) G.notes.pop();
+}
+
+function sellFromWarehouse(it) {
+  if (!it || it.board !== 'w') return;
+  if (G.phase !== 'morning') { toast('只能在晨间筹备卖仓库囤货'); return; }
+  const price = salePrice(it);
+  removeItem(it);
+  if (G.selectedUid === it.uid) G.selectedUid = null;
+  gain(price, '出售 ' + it.name);
+  G.stats.itemsSold++;
+  toast('出售 ' + it.name + '  ' + fmtC(price));
+  render();
+}
+
+function sellAllWarehouseConfirm() {
+  if (G.phase !== 'morning') { toast('只能在晨间筹备出售仓库囤货'); return; }
+  if (!G.wItems.length) { toast('仓库是空的'); return; }
+  const sum = G.wItems.reduce((s, it) => s + salePrice(it), 0);
+  openModal(`
+    <h3>全部出售仓库货物？</h3>
+    <p>共 <b style="color:#f3e7ce">${G.wItems.length}</b> 件，按今日行情合计 <b style="color:#a9d18e">${fmtC(sum)}</b>。</p>
+    <p class="mini">出售后无法撤销；想囤货等行情就点取消。</p>
+  `, [
+    { label: '取消', act: 'close-modal', cls: 'ghost' },
+    { label: '确认出售', act: 'confirm-sell-all', cls: 'gold' },
+  ]);
+}
+
+function sellAllWarehouse() {
+  if (G.phase !== 'morning') { toast('只能在晨间筹备出售仓库囤货'); return; }
+  if (!G.wItems.length) { toast('仓库是空的'); return; }
+  const items = G.wItems.slice();
+  let sum = 0;
+  /* 先按卖出前的完整套装状态定价，再逐件移除；否则第一件卖掉后套装立刻失效 */
+  const priced = items.map((it) => ({ it, price: salePrice(it) }));
+  priced.forEach(({ it, price }) => { sum += price; removeItem(it); });
+  G.stats.itemsSold += items.length;
+  gain(sum, '出售仓库全部 ' + items.length + ' 件');
+  G.selectedUid = null;
+  toast('按今日行情出售 ' + items.length + ' 件，回款 ' + fmtC(sum));
+  render();
+}
+
+function quickSellItem(it) {
+  if (!it) return 0;
+  const price = quickSellPrice(it);
+  removeItem(it);
+  if (G.selectedUid === it.uid) G.selectedUid = null;
+  gain(price, '快卖 ' + it.name);
+  G.stats.itemsSold++;
+  return price;
+}
+
+function quickSellAllContainer() {
+  if (!G.container) return;
+  const items = G.container.items.slice();
+  if (!items.length) { toast('集装箱已经空了'); return; }
+  let sum = 0;
+  items.forEach((it) => { sum += quickSellPrice(it); removeItem(it); });
+  gain(sum, '集装箱剩余物品一键快卖');
+  toast('快卖 ' + items.length + ' 件，回款 ' + fmtC(sum));
+  render();
+}
+
+function licenseLevelFromXp(xp) {
+  let level = 1;
+  for (const t of LICENSE_TIERS) if (xp >= t.need) level = t.level;
+  return level;
+}
+
+function licenseInfo() {
+  const xp = (G.license && G.license.xp) || 0;
+  const level = licenseLevelFromXp(xp);
+  const cur = LICENSE_TIERS.find((t) => t.level === level) || LICENSE_TIERS[0];
+  const next = LICENSE_TIERS.find((t) => t.level === level + 1) || null;
+  return {
+    level,
+    label: cur.label,
+    expertRate: cur.expertRate,
+    xp,
+    next,
+    nextNeed: next ? next.need : null,
+    pct: next ? clamp((xp - cur.need) / (next.need - cur.need), 0, 1) : 1,
+  };
+}
+
+function appraiseTier(it) {
+  return APPRAISAL_TIERS[it.appraisalTier] || APPRAISAL_TIERS.common;
+}
+function appraiseTierName(it) {
+  return appraiseTier(it).name;
+}
+function appraiseChance(it) {
+  const tier = appraiseTier(it);
+  const level = licenseInfo().level;
+  return tier.success[level - 1] || 0;
+}
+function selfAppraiseFee(it) {
+  return Math.max(50, Math.round(it.value * appraiseTier(it).selfRate));
+}
+function expertAppraiseFee(it) {
+  return Math.max(150, Math.round(it.value * licenseInfo().expertRate));
+}
+function gainLicense() {
+  const before = licenseInfo().level;
+  if (G.license.xp >= LICENSE_TIERS[LICENSE_TIERS.length - 1].need) return false;
+  G.license.xp += 1;
+  G.license.level = licenseLevelFromXp(G.license.xp);
+  return G.license.level > before;
+}
+
+function doAppraise(it, mode) {
+  mode = mode || 'self';
+  if (!it) return;
+  if (!it.unappraised) { toast('这件已经鉴定过了'); return; }
+  const expert = mode === 'expert';
+  const tier = appraiseTier(it);
+  const fee = expert ? expertAppraiseFee(it) : selfAppraiseFee(it);
+  if (G.cash < fee) { toast('现金不足支付' + (expert ? '专家' : '') + '鉴定费 ' + fmtC(fee)); return; }
+  const chance = expert ? 1 : appraiseChance(it);
+  if (!expert && chance <= 0) { toast('这件需要找专家鉴定'); return; }
+  spend(fee, (expert ? '专家鉴定 · ' : '鉴定 · ') + it.name);
+  if (!expert && Math.random() > chance) {
+    openModal(`
+      <h3>鉴定失败 · 看走眼</h3>
+      <p><b style="color:#f3e7ce">${esc(it.name)}</b> · ${tier.name} · 成功率 ${Math.round(chance * 100)}%</p>
+      <p>鉴定费 <b class="warn">-${fmtC(fee)}</b> 已支付，但这件货没看准，仍保持未鉴定状态。</p>
+      <p class="mini">可以再试一次，或按未鉴定状态直接出售；找专家必定成功，但费用更高。</p>
+    `, [{ label: '知道了', act: 'close-modal', cls: 'ghost' }]);
+    render();
+    return;
+  }
+  it.value = Math.max(1, Math.round(it.value * it.mult));
+  it.unappraised = false;
+  it.appraised = true;
+  let levelUp = false;
+  if (!expert) levelUp = gainLicense();
+  const label = expert ? '专家确认' : (it.mult >= 2.2 ? '捡漏！' : it.mult >= 1.4 ? '不错' : it.mult >= 1 ? '一般' : '看走眼');
+  const lic = licenseInfo();
+  openModal(`
+    <h3>鉴定结果 · ${label}</h3>
+    <p><b style="color:#f3e7ce">${esc(it.name)}</b> · ${it.tag} · ${tier.name}</p>
+    <div class="big">×${it.mult.toFixed(2)}</div>
+    <p>真实估值 <b style="color:#f3e7ce">${fmtC(it.value)}</b>，鉴定费 ${fmtC(fee)}。</p>
+    <p class="mini">${expert ? '专家鉴定必定成功，但不增加鉴定执照经验。' : `自己鉴定成功率 ${Math.round(chance * 100)}%；失败只扣费、不吞货。`}</p>
+    ${levelUp ? `<p class="warn">鉴定执照升级：Lv.${lic.level} ${lic.label}</p>` : ''}
+  `, [{ label: '收好', act: 'close-modal', cls: 'gold' }]);
+  render();
+}
+
+function lockFee(it) {
+  return Math.max(150, Math.round(it.value * 0.7));
+}
+
+function openLockbox(it) {
+  if (!it || !it.isLock) { toast('这不是套娃箱'); return; }
+  const fee = lockFee(it);
+  if (G.cash < fee) { toast('现金不足支付开锁费 ' + fmtC(fee)); return; }
+  if (G.stash.length >= 6) { toast('暂存槽太满，先清理一下'); return; }
+  spend(fee, '开锁 · ' + it.name);
+  const count = rndi(1, 2);
+  const v = venue();
+  const kids = [];
+  for (let i = 0; i < count; i++) {
+    const kid = makeItem(pick(TREASURE_IDS), v);
+    kid.value = Math.max(kid.value, Math.round(fee * rnd(0.9, 2.2)));
+    stashAdd(kid);
+    kids.push(kid);
+  }
+  removeItem(it);
+  if (G.selectedUid === it.uid) G.selectedUid = null;
+  openModal(`
+    <h3>套娃箱打开了</h3>
+    <p>开锁费 ${fmtC(fee)}，箱子里有 <b style="color:#f3e7ce">${kids.length}</b> 件东西，已放进中部「临时暂存槽」。</p>
+    <div class="rows">
+      ${kids.map((k) => `<div class="mrow"><span>${k.name} · ${k.tag}</span><b>${fmtC(k.value)}</b></div>`).join('')}
+    </div>
+    <p class="mini">把它们拖进仓库、或直接在暂存槽里快卖。</p>
+  `, [{ label: '查看暂存槽', act: 'close-modal', cls: 'gold' }]);
+  render();
+}
+
+function stashToWarehouse(it) {
+  if (!it || it.board !== 's') return;
+  const spot = findSpot(it, 'w');
+  if (!spot) { toast('仓库塞不下了，先快卖腾空间'); return; }
+  placeItem('w', it, spot.x, spot.y, spot.rot);
+  toast(it.name + ' 已放入仓库');
+  render();
+}
+
+function stashSell(it) {
+  if (!it || it.board !== 's') return;
+  const p = quickSellItem(it);
+  toast('快卖 +' + fmtC(p));
+  render();
+}
+
+function buyTool(id) {
+  const t = TOOL_BY_ID[id];
+  if (!t || G.tools[id]) return;
+  if (G.cash < t.price) { toast('现金不足'); return; }
+  spend(t.price, '购买 ' + t.name);
+  G.tools[id] = true;
+  toast('已购入 ' + t.name + '（每箱限用 1 次）');
+  render();
+}
+
+function upgradeWarehouse() {
+  if (G.phase !== 'morning') { toast('只能在晨间筹备升级仓库'); return; }
+  if (G.warehouseLevel >= 3) return;
+  const cost = G.warehouseLevel === 1 ? 30000 : 280000;
+  if (G.cash < cost) { toast('现金不足，需要 ' + fmtC(cost)); return; }
+  spend(cost, '仓库扩容 Lv.' + (G.warehouseLevel + 1));
+  G.warehouseLevel++;
+  toast('仓库扩容成功：解锁 ' + unlockedCount() + ' 格');
+  render();
+}
+
+function autoSort(force) {
+  if (!G.wItems.length) { toast('仓库是空的'); return; }
+  const activeBefore = Object.values(seriesStates()).filter((s) => s.active).length;
+  if (!force && activeBefore > 0) {
+    openModal(`
+      <h3>自动排序可能打散套装</h3>
+      <p>当前有 <b style="color:#e0b74a">${activeBefore}</b> 个连通套装，自动紧致排序后可能失去相邻加成。</p>
+      <p class="mini">如果不确定，先取消并手动保留套装位置；排序只保证所有物品都能放下。</p>
+    `, [
+      { label: '取消', act: 'close-modal', cls: 'ghost' },
+      { label: '仍然排序', act: 'sort-force', cls: 'gold' },
+    ]);
+    return;
+  }
+  const savedPos = G.wItems.map((it) => ({ it, x: it.x, y: it.y, rot: it.rot }));
+  const savedOcc = G.wOcc.slice();
+  G.wOcc.fill(-1);
+  const sorted = G.wItems.slice().sort((a, b) => b.cells - a.cells || b.value - a.value);
+  let failed = false;
+  for (const it of sorted) {
+    let spot = null;
+    outer:
+    for (let rot = 0; rot < 4; rot++) {
+      const [sw, sh] = shapeDims(it.shape, rot);
+      for (let y = 0; y + sh <= 12; y++) {
+        for (let x = 0; x + sw <= 12; x++) {
+          if (canPlace('w', it, x, y, rot).ok) { spot = { x, y, rot }; break outer; }
+        }
+      }
+    }
+    if (!spot) { failed = true; break; }
+    it.x = spot.x; it.y = spot.y; it.rot = spot.rot;
+    for (const [cx, cy] of shapeCells(it.shape, it.rot)) {
+      G.wOcc[wIdx(it.x + cx, it.y + cy)] = it.uid;
+    }
+  }
+  if (failed) {
+    G.wOcc = savedOcc;
+    savedPos.forEach((p) => { p.it.x = p.x; p.it.y = p.y; p.it.rot = p.rot; });
+    toast('当前布局已足够紧凑，无法进一步自动压缩');
+    return;
+  }
+  G.wRev++;
+  const activeAfter = Object.values(seriesStates()).filter((s) => s.active).length;
+  if (activeBefore > activeAfter) toast('已排序，但打散了 ' + (activeBefore - activeAfter) + ' 个套装');
+  else toast('已自动紧致排序');
+  render();
+}
+
+/* ---------------- 侦查工具 ---------------- */
+function selectTool(id) {
+  if (G.phase !== 'inspect') return;
+  if (!G.tools[id]) { toast('还没买这个工具'); return; }
+  if (G.toolUsed[id]) { toast('本箱已经用过一次了'); return; }
+  if (id === 'thermal') { applyThermal(); return; }
+  G.selectedTool = G.selectedTool === id ? null : id;
+  render();
+}
+
+function scanCells(area, cx, cy) {
+  const c = G.container;
+  const half = area === 2 ? 0 : 1;
+  const out = [];
+  for (let y = cy - half; y < cy - half + area; y++) {
+    for (let x = cx - half; x < cx - half + area; x++) {
+      if (x >= 0 && y >= 0 && x < c.w && y < c.h) out.push([x, y]);
+    }
+  }
+  return out;
+}
+
+function applyTool(id, gx, gy) {
+  const c = G.container;
+  if (!G.tools[id]) { toast('还没买这个工具'); return; }
+  if (G.toolUsed[id]) { toast('本箱已经用过一次了'); return; }
+  if (id === 'flash') {
+    scanCells(2, gx, gy).forEach(([x, y]) => { c.revealed[y * c.w + x] = 1; });
+  } else if (id === 'metal') {
+    scanCells(3, gx, gy).forEach(([x, y]) => {
+      const uid = c.occ[y * c.w + x];
+      if (uid < 0) return;
+      const it = c.items.find((i) => i.uid === uid);
+      if (it && (it.tag === '重工' || it.tag === '电子' || it.isLock)) markCell(x, y, 'metal');
+    });
+  } else if (id === 'scope') {
+    const vals = c.items.filter((i) => i.value > 0).map((i) => i.value).sort((a, b) => b - a);
+    const hi = vals.length ? vals[Math.min(2, vals.length - 1)] : 0;
+    scanCells(3, gx, gy).forEach(([x, y]) => {
+      const uid = c.occ[y * c.w + x];
+      if (uid < 0) return;
+      const it = c.items.find((i) => i.uid === uid);
+      if (it && it.value >= hi) markCell(x, y, 'rare');
+    });
+  }
+  G.toolUsed[id] = true;
+  G.selectedTool = null;
+  render();
+  toast(TOOL_BY_ID[id].name + ' 扫描完成');
+}
+
+function applyThermal() {
+  const c = G.container;
+  if (!G.tools.thermal) return;
+  if (G.toolUsed.thermal) { toast('本箱已经用过一次了'); return; }
+  c.items.forEach((it) => {
+    if (it.isDanger) {
+      for (const [cx, cy] of shapeCells(it.shape, it.rot)) markCell(it.x + cx, it.y + cy, 'danger');
+    }
+  });
+  G.toolUsed.thermal = true;
+  G.selectedTool = null;
+  render();
+  toast('热成像扫描完成：危险格已标红');
+}
+
+function markCell(x, y, kind) {
+  if (!G.container) return;
+  G.container.marks = G.container.marks || {};
+  G.container.marks[y * G.container.w + x] = kind;
+}
+
+/* ---------------- 计时循环 ---------------- */
+function inspectTick() {
+  if (G.phase !== 'inspect') return;
+  G.inspectLeft -= 100;
+  const t = document.getElementById('inspTime');
+  if (t) t.textContent = String(Math.max(0, Math.ceil(G.inspectLeft / 1000)));
+  const b = document.getElementById('inspBar');
+  if (b) b.style.width = (clamp(G.inspectLeft / (CFG.inspectSeconds * 1000), 0, 1) * 100) + '%';
+  if (G.inspectLeft <= 0) startAuction();
+}
+
+function syncAuction() {
+  const A = G.auction;
+  if (!A) return;
+  const t = document.getElementById('aucTime');
+  if (t) t.textContent = (Math.max(0, A.time) / 1000).toFixed(1) + 's';
+  const b = document.getElementById('aucBar');
+  if (b) b.style.width = (clamp(A.time / A.maxTime, 0, 1) * 100) + '%';
+}
+
+function gameLoop() {
+  if (!G) return;
+  if (G.modal) return;
+  if (G.phase === 'inspect') inspectTick();
+  else if (G.phase === 'auction') auctionTick();
+}
+/* =====================================================================
+   UI 渲染
+   ===================================================================== */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (!app || !G) return;
+  if (G.phase === 'start') { app.innerHTML = startHTML(); return; }
+  if (G.phase === 'victory') { app.innerHTML = endHTML(true); return; }
+  if (G.phase === 'gameover') { app.innerHTML = endHTML(false); return; }
+  app.innerHTML = '<div class="wrap">' + hudHTML() + phaseHTML() + '</div>' + (G.modal ? modalHTML() : '');
+  afterRender();
+  saveSnapshot();
+}
+
+function afterRender() {
+  if (G.phase === 'inspect') {
+    const t = document.getElementById('inspTime');
+    if (t) t.textContent = String(Math.max(0, Math.ceil(G.inspectLeft / 1000)));
+    const b = document.getElementById('inspBar');
+    if (b) b.style.width = (clamp(G.inspectLeft / (CFG.inspectSeconds * 1000), 0, 1) * 100) + '%';
+  }
+  if (G.phase === 'auction') syncAuction();
+}
+
+function hudHTML() {
+  const v = venue();
+  const m = MODES[G.mode];
+  const pct = clamp(G.cash / G.target, 0, 1);
+  return `<header class="hud">
+    <div class="brand">集装箱大战<span>DEMO</span></div>
+    <div class="stat"><span>DAY</span><b>${G.day}</b></div>
+    <div class="stat"><span>现金 CASH</span><b class="mono">${fmtC(G.cash)}</b></div>
+    <div class="stat grow"><span>目标 ${fmtC(G.target)} · ${m.name} · ${v.name}</span>
+      <div class="bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
+    </div>
+    <div class="stat"><span>仓库</span><b>Lv.${G.warehouseLevel} · ${G.wItems.length} 件 / ${unlockedCount()} 格</b></div>
+    <div class="hud-btns" style="margin-left:auto;display:flex;gap:6px">
+      <button class="btn ghost sm" data-act="help">规则 / 操作</button>
+      <button class="btn ghost sm" data-act="restart">重开</button>
+    </div>
+  </header>`;
+}
+
+function stepsHTML() {
+  const steps = ['晨间筹备', '迷雾侦查', '多方竞拍', '开箱揭晓', '搬运入库'];
+  const idx = G.phase === 'morning' ? 0 : G.phase === 'inspect' ? 1 : G.phase === 'auction' ? 2 : G.phase === 'unbox' ? 3 : 4;
+  return '<div class="steps">' + steps.map((s, i) => `<span class="st ${i === idx ? 'on' : i < idx ? 'done' : ''}">${i + 1}. ${s}</span>`).join('') + '</div>';
+}
+
+function startHTML() {
+  const saved = readSave();
+  const wechat = typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent || '');
+  const localFile = typeof location !== 'undefined' && location.protocol === 'file:';
+  const mk = (mode) => {
+    const m = MODES[mode];
+    return `<div class="modecard" data-act="begin" data-mode="${mode}">
+      <h3>${m.name}</h3>
+      <p>${m.desc}</p>
+      <p class="mini">初始现金 <b style="color:#e0b74a">${fmtC(m.startCash || CFG.startCash)}</b> · 通关目标 <b style="color:#e0b74a">${fmtC(m.target)}</b></p>
+      <p class="mini">场次解锁 ${m.unlocks.map((u) => fmtC(u)).join(' / ')}</p>
+      <span class="tagline">${m.tagline}</span>
+    </div>`;
+  };
+  return `<div class="wrap"><div class="start">
+    <h1>集装箱大战</h1>
+    <div class="sub">SPACE GRID AUCTION · 玩法可行性 DEMO</div>
+    ${wechat ? '<div class="wechat-tip">微信内置浏览器：如遇黑屏或无法横屏，请点右上角「…」→「在浏览器打开」。</div>' : ''}
+    ${localFile ? '<div class="wechat-tip">当前为本地文件（file://）模式。微信/部分内置浏览器可能无法运行本地 HTML；建议用 Chrome / Safari 打开，或部署到 HTTPS 网址。</div>' : ''}
+    ${saved ? `<div class="savebar">
+      <div>
+        <b>上次进度</b><span class="dim">第 ${saved.day} 天 · ${fmtC(saved.cash)} · 仓库 ${(saved.wItems || []).length} 件</span>
+        <div class="mini">读档会回到当天晨间（集装箱与竞拍进度不保存）</div>
+      </div>
+      <button class="btn gold" data-act="resume">继续上次</button>
+    </div>` : ''}
+    <div class="cardrow">
+      ${mk('demo')}
+      ${mk('standard')}
+    </div>
+    <div class="speclist">
+      <div class="spec"><b>① 盲盒竞拍</b>3 名 AI 与你同台举牌，起拍价由箱内真实价值反推，可能捡漏也可能踩坑。</div>
+      <div class="spec"><b>② 网格迷雾</b>箱门侧默认揭开，用手电 / 金属探测 / 热成像反推箱内货色。</div>
+      <div class="spec"><b>③ 异形装填</b>L / T / Z 型货物可旋转，塞进 12×12 仓库；支持单物置换。</div>
+      <div class="spec"><b>④ 行情倒卖</b>每日随机标签溢价 / 贬值，囤货等行情或当场快卖。</div>
+      <div class="spec"><b>⑤ 周期压力</b>每 7 天收租金，仓库扩容与工具采购都要现金。</div>
+      <div class="spec"><b>⑥ 经营目标</b>每日委托、套装陈列与明日行情预告，让囤货和排版都有明确目的。</div>
+      <div class="spec"><b>操作</b>拖拽移动 · <b>R / 右键</b>旋转 · 点击看详情 · Esc 取消拖拽。</div>
+    </div>
+    <p class="mini" style="margin-top:22px">单文件 HTML / 无外部资源 / 浏览器本地存档 · 为验证玩法，不包含美术资源</p>
+  </div></div>`;
+}
+
+function marketHTML() {
+  const ev = G.dayEvent;
+  const fr = G.forecastResult;
+  const fc = G.forecast;
+  return `<div class="market">
+    <b style="letter-spacing:1px">今日行情</b>
+    <span class="chip up"><i class="tagdot" style="background:${TAG_COLOR[G.market.up]}"></i>${G.market.up} +${G.market.upPct}%</span>
+    <span class="chip down"><i class="tagdot" style="background:${TAG_COLOR[G.market.down]}"></i>${G.market.down} -${G.market.downPct}%</span>
+    ${ev ? `<span class="chip evt" title="${esc(ev.desc)}">${ev.icon} ${ev.name}</span>` : ''}
+    ${ev && ev.id !== 'calm' ? `<span class="mini">${ev.desc}</span>` : '<span class="mini">晨间卖货按行情结算</span>'}
+  </div>
+  <div class="forecastline">
+    ${fr ? `<span class="fc ${fr.hit ? 'hit' : 'miss'}">昨日预告 ${fr.tag} ${fr.hit ? '命中' : '落空'}${fr.hit ? ' +' + fr.pct + '%' : ''}</span>` : '<span class="fc">昨日预告 —</span>'}
+    ${fc ? `<span class="fc">明日预告 <b>${fc.tag}</b> 看涨 +${fc.pct}% · 可信度 60%</span>` : ''}
+  </div>`;
+}
+
+function phaseHTML() {
+  switch (G.phase) {
+    case 'morning': return morningHTML();
+    case 'inspect': return inspectHTML();
+    case 'auction': return auctionHTML();
+    case 'unbox': return unboxHTML();
+    case 'settle': return settleHTML();
+    case 'dayend': return settleHTML();
+    default: return '';
+  }
+}
+
+/* ---------------- 晨间筹备 ---------------- */
+function morningHTML() {
+  const v = venue();
+  const sel = G.selectedUid ? findItemByRaw(G.selectedUid) : null;
+  return `
+  <div class="phasehead">
+    <h2>晨间筹备</h2>
+    <p>整理仓库 · 出手囤货 · 升级设施 · 选场次开拍</p>
+    ${stepsHTML()}
+  </div>
+  ${marketHTML()}
+  <section class="panel" style="margin-bottom:12px">
+    <div class="ptitle">今日委托 <span class="dim">交付物可来自仓库或当前集装箱</span></div>
+    ${contractsHTML(false)}
+  </section>
+  <div class="cols morning">
+    <section class="panel">
+      <div class="ptitle">个人仓库 <span class="dim">Lv.${G.warehouseLevel} · ${unlockedCount()} 格 · ${G.wItems.length} 件</span>
+        <span class="spacer"></span>
+        <button class="btn sm" data-act="sell-all-warehouse" ${G.wItems.length ? '' : 'disabled'}>全部出售</button>
+        <button class="btn sm" data-act="sort">自动紧致排序</button>
+      </div>
+      <div style="text-align:center">${boardHTML('w', { cell: 34 })}</div>
+      ${seriesSummaryHTML()}
+      ${detailHTML(sel)}
+      <p class="hint">点击物品可查看 / 出售 / 鉴定；拖拽可整理位置（按 R 旋转）。</p>
+    </section>
+    <section class="panel">
+      <div class="ptitle">侦查工具</div>
+      ${toolsHTML('morning')}
+      <div class="sep"></div>
+      <div class="ptitle">仓库扩建</div>
+      ${upgradeHTML()}
+      <div class="sep"></div>
+      <div class="ptitle">鉴定执照</div>
+      ${licenseHTML()}
+    </section>
+    <section class="panel">
+      <div class="ptitle">今日拍卖场次</div>
+      <div class="venue">${venueHTML()}</div>
+      <button class="btn gold block" data-act="begin-day" ${G.cash < v.entry ? 'disabled' : ''}>
+        支付入场费 ${fmtC(v.entry)} · 开始今日拍卖
+      </button>
+      <p class="hint">入场费按天收取，每天 3 箱。第一箱从「迷雾侦查」开始。</p>
+      <div class="sep"></div>
+      <div class="ptitle">今日提示</div>
+      <p class="hint">· 现金 ${fmtC(G.cash)}，目标 ${fmtC(G.target)}。<br>
+      · 仓库放不下的货可以快卖，但只值 75%。<br>
+      · 未鉴定物品的倍率在鉴定时揭晓。</p>
+    </section>
+  </div>`;
+}
+
+function venueHTML() {
+  return VENUES.map((raw) => {
+    const v = venueOf(raw.id, G.mode);
+    const unlock = unlockFor(raw);
+    const ok = G.cash >= unlock;
+    const sel = G.venueId === v.id;
+    return `<div class="vcard ${sel ? 'sel' : ''} ${ok ? '' : 'locked'}" ${ok ? `data-act="select-venue" data-id="${v.id}"` : ''}>
+      <div class="vn">${v.name}${sel ? '<span class="sel-mark">当前</span>' : ''}</div>
+      <div class="vs"><span>${v.w}×${v.h}</span><span>入场 ${fmtC(v.entry)}</span><span>起拍 ${fmtC(v.baseMin)}~${fmtC(v.baseMax)}</span></div>
+      <div class="vs"><span>租金/7天 ${fmtC(v.rent)}</span><span>${v.desc}</span></div>
+      <div class="vs"><span>建议现金 ${fmtC(v.entry + (v.baseMin + v.baseMax) / 2 * 1.2)}</span></div>
+      ${ok ? '' : `<div class="vs"><span class="warn">现金达到 ${fmtC(unlock)} 解锁</span></div>`}
+    </div>`;
+  }).join('');
+}
+
+function upgradeHTML() {
+  if (G.warehouseLevel >= 3) return '<p class="hint">仓库已是满级 12×12。</p>';
+  const cost = G.warehouseLevel === 1 ? 30000 : 280000;
+  const next = G.warehouseLevel === 1 ? 'Lv.2 开放 10×10（100 格）' : 'Lv.3 开放全部 12×12（144 格）';
+  return `<div class="vcard">
+    <div class="vn">Lv.${G.warehouseLevel} → Lv.${G.warehouseLevel + 1}</div>
+    <div class="vs"><span>${next}</span></div>
+    <div class="vs"><span>升级费用 ${fmtC(cost)}</span><span class="mini">仅晨间可升级</span></div>
+    <button class="btn sm" style="margin-top:7px" data-act="upgrade-warehouse" ${G.cash < cost ? 'disabled' : ''}>扩容 ${fmtC(cost)}</button>
+  </div>`;
+}
+
+function licenseHTML() {
+  const info = licenseInfo();
+  const hard = Math.round((APPRAISAL_TIERS.hard.success[info.level - 1] || 0) * 100);
+  const expertChance = info.level >= 3 ? 50 : 0;
+  return `<div class="licensebox">
+    <div class="lichead"><b>Lv.${info.level} ${info.label}</b><span class="mini">成功 ${info.xp} 次</span></div>
+    <div class="bar"><i style="width:${(info.pct * 100).toFixed(0)}%"></i></div>
+    <p class="hint">${info.next ? `再成功 ${info.nextNeed - info.xp} 次升 Lv.${info.next.level} ${info.next.label}` : '已达最高等级'} · 专家费 ${Math.round(info.expertRate * 100)}%</p>
+    <p class="mini">普通 100% · 疑难 ${hard}% · 孤品 ${expertChance ? expertChance + '%' : '需专家'}</p>
+  </div>`;
+}
+
+function toolsHTML(phase) {
+  return '<div class="toollist">' + TOOLS.map((t) => {
+    const owned = !!G.tools[t.id];
+    const used = !!G.toolUsed[t.id];
+    const sel = G.selectedTool === t.id;
+    let right = '';
+    let act = '';
+    if (!owned) {
+      right = phase === 'morning'
+        ? `<div class="right"><span class="mini">${fmtC(t.price)}</span><br><button class="btn sm" data-act="buy-tool" data-id="${t.id}" ${G.cash < t.price ? 'disabled' : ''}>购买</button></div>`
+        : `<div class="right"><span class="mini">未购买</span></div>`;
+    } else if (phase === 'inspect') {
+      right = `<div class="right">${used ? '本箱已用' : '点击选中'}<br><span class="mini">${t.area}</span></div>`;
+      if (!used) act = `data-act="select-tool" data-id="${t.id}"`;
+    } else {
+      right = `<div class="right">已拥有<br><span class="mini">${t.area}</span></div>`;
+    }
+    return `<div class="toolcard ${sel ? 'sel' : ''} ${used ? 'used' : ''}" ${act}>
+      <div class="ico">${t.icon}</div>
+      <div><div class="nm">${t.name}</div><div class="ds">${t.desc}</div></div>
+      ${right}
+    </div>`;
+  }).join('') + '</div>';
+}
+
+/* ---------------- 侦查 ---------------- */
+function revealedItems() {
+  if (!G.container) return [];
+  return G.container.items.filter((it) => shapeCells(it.shape, it.rot).every(([cx, cy]) => {
+    const x = it.x + cx, y = it.y + cy;
+    return G.container.revealed[y * G.container.w + x];
+  }));
+}
+
+function intelHTML() {
+  const list = revealedItems();
+  if (!list.length) {
+    return '<p class="hint">还没有完全看穿的物品。用强光手电照亮整件物品的全部占格后，这里会显示名称与估价，帮你反向推算整箱。</p>';
+  }
+  const sum = list.reduce((s, it) => s + it.value, 0);
+  return `<div class="stashbox">${list.map((it) => `
+    <div class="stashrow">
+      <i class="tagdot" style="background:${TAG_COLOR[it.tag]}"></i>
+      <span class="nm">${esc(it.name)}</span>
+      <span class="mini">${it.tag} · ${it.cells}格</span>
+      <b style="color:#e9dcc4">${fmtC(it.value)}</b>
+    </div>`).join('')}
+    <div class="mrow" style="border-top:1px solid #2c2519;margin-top:4px;padding-top:5px">
+      <span>已看穿合计</span><b>${fmtC(sum)}</b>
+    </div>
+  </div>`;
+}
+
+function inspectHTML() {
+  const c = G.container;
+  const wb = c.waybill;
+  return `
+  <div class="phasehead">
+    <h2>网格迷雾侦查</h2>
+    <p>第 ${G.boxIndex + 1} / 3 箱 · ${venue().name}</p>
+    ${stepsHTML()}
+  </div>
+  <div class="cols inspect">
+    <section class="panel">
+      <div class="ptitle">破损货运单据</div>
+      <div class="waybill">
+        <div class="wbrow"><span>始发地</span><b>${wb.port}</b></div>
+        <div class="wbrow"><span>主导货源</span><b>${wb.mainTag}</b></div>
+        <div class="wbrow"><span>总重量</span><b>${wb.weightLo} ~ ${wb.weightHi} kg</b></div>
+        <div class="wbrow"><span>滞留天数</span><b>${wb.days} 天</b></div>
+        <div class="wbrow"><span>箱门状态</span><b>门缝已开 · 最左列可见</b></div>
+      </div>
+      <div class="timer">
+        <div class="big mono" id="inspTime">${CFG.inspectSeconds}</div>
+        <div class="timerbar"><i id="inspBar" style="width:100%"></i></div>
+      </div>
+      <button class="btn wide" data-act="start-auction">提前结束侦查 → 竞拍</button>
+      <div class="ptitle" style="margin-top:14px">侦查工具</div>
+      ${toolsHTML('inspect')}
+      <p class="hint">选中工具后点击网格扫描。每箱每件工具限用 1 次；热成像选中即全箱扫描。</p>
+      <div class="ptitle" style="margin-top:14px">已看穿情报</div>
+      ${intelHTML()}
+    </section>
+    <section class="panel" style="text-align:center">
+      <div class="ptitle" style="justify-content:center">集装箱网格 <span class="dim">${c.w}×${c.h} · 填充率 ${Math.round(c.items.reduce((s, i) => s + i.cells, 0) / (c.w * c.h) * 100)}%</span></div>
+      ${boardHTML('c', { fog: true, cell: 46 })}
+      <div class="kv" style="justify-content:center">
+        ${TAGS.map((t) => `<span><i class="tagdot" style="background:${TAG_COLOR[t]}"></i> ${t}</span>`).join('')}
+      </div>
+      <p class="hint">颜色 = 标签。蓝框 = 金属探测、红框 = 危险品、金框 = 高价值。谜团里的形状与门缝切片就是你的推理依据。</p>
+      <p class="mini">起拍价将在竞拍阶段公布。</p>
+    </section>
+  </div>`;
+}
+
+/* ---------------- 竞拍 ---------------- */
+function aiRowsHTML() {
+  const A = G.auction;
+  return G.ai.map((ai, i) => {
+    const lead = A.leader === i + 1;
+    return `<div class="airow ${lead ? 'lead' : ''} ${ai.out ? 'out' : ''}">
+      <div class="av">${ai.icon}</div>
+      <div><div class="nm">${ai.name}</div><div class="mini">${ai.out ? '已放弃' : lead ? '正在举牌' : '观望中'}</div></div>
+      <div class="cash">${fmtC(ai.cash)}${ai.last ? '<br><span class="mini">上次 ' + fmtC(ai.last) + '</span>' : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function auctionHTML() {
+  const A = G.auction;
+  const open = A.leader === null;
+  const small = open ? A.base : A.price + A.step;
+  const large = open ? A.base + A.step * 2 : A.price + A.step * 3;
+  const leadTxt = open ? '起拍价 · 等待第一口出价' : (A.leader === 0 ? '你 领先' : G.ai[A.leader - 1].name + ' 领先');
+  return `
+  <div class="phasehead">
+    <h2>多方竞拍</h2>
+    <p>第 ${G.boxIndex + 1} / 3 箱 · 起拍 ${fmtC(A.base)} · 每次加价重置 ${CFG.bidResetSeconds}s</p>
+    ${stepsHTML()}
+  </div>
+  <div class="cols auction">
+    <section class="panel" style="text-align:center">
+      <div class="ptitle" style="justify-content:center">集装箱网格 <span class="dim">迷雾保留 · 未揭开仍是盲区</span></div>
+      ${boardHTML('c', { fog: true, cell: 46 })}
+      <p class="hint">你已掌握的情报：${G.container.waybill.port} 发出 · 约 ${G.container.waybill.weightLo}~${G.container.waybill.weightHi} kg · 滞留 ${G.container.waybill.days} 天。</p>
+      <div class="ptitle" style="justify-content:center">已看穿情报 <span class="dim">对照起拍价判断值不值</span></div>
+      ${intelHTML()}
+    </section>
+    <section class="panel">
+      <div class="auc-sub">${A.leader === null ? '起拍价 BASE PRICE' : '当前价 CURRENT BID'}</div>
+      <div class="auc-price" id="aucPrice">${A.price ? fmtC(A.price) : fmtC(A.base)}</div>
+      <div class="auc-lead">${leadTxt}</div>
+      <div class="timer">
+        <div class="big mono" id="aucTime">${(Math.max(0, A.time) / 1000).toFixed(1)}s</div>
+        <div class="timerbar"><i id="aucBar" style="width:${(A.time / A.maxTime * 100).toFixed(1)}%"></i></div>
+      </div>
+      <div class="bidbtns">
+        <button class="btn gold" data-act="bid" data-kind="small" ${!A.active || A.passed || A.leader === 0 || small > G.cash ? 'disabled' : ''}>${open ? '起拍 ' + fmtC(A.base) : '加价 +' + fmtC(A.step)}</button>
+        <button class="btn gold" data-act="bid" data-kind="large" ${!A.active || A.passed || A.leader === 0 || large > G.cash ? 'disabled' : ''}>${open ? '起拍+' + fmtC(A.step * 2) : '大幅 +' + fmtC(A.step * 3)}</button>
+        <button class="btn ghost pass" data-act="pass" ${!A.active || A.passed ? 'disabled' : ''}>${A.passed ? '已放弃' : '放弃举牌'}</button>
+      </div>
+      <p class="mini" style="margin-top:8px">你的现金 ${fmtC(G.cash)} · 弃牌后 AI 仍会互相加价，最后一口落槌。</p>
+      <div class="ptitle" style="margin-top:14px">竞拍席</div>
+      ${aiRowsHTML()}
+      <div class="auc-log">${A.logs.slice(0, 16).map((l) => `<div>${esc(l)}</div>`).join('')}</div>
+    </section>
+  </div>`;
+}
+
+/* ---------------- 开箱 ---------------- */
+function unboxHTML() {
+  const c = G.container;
+  const info = G.unboxInfo || { dangers: 0, fee: 0 };
+  return `
+  <div class="phasehead">
+    <h2>全格开箱揭晓</h2>
+    <p>第 ${G.boxIndex + 1} / 3 箱 · 迷雾全部消散</p>
+    ${stepsHTML()}
+  </div>
+  <section class="panel" style="text-align:center;max-width:680px;margin:0 auto">
+    ${boardHTML('c', { fog: false, cell: 50 })}
+    ${info.dangers ? `<p class="warn">清出 ${info.dangers} 件危险品，环保清理费 -${fmtC(info.fee)}</p>` : '<p class="hint">没有危险品，省下一笔清理费。</p>'}
+    <p class="hint">箱内共 ${c.items.length} 件可处置物品，马上进入搬运。</p>
+    <button class="btn gold" data-act="enter-settle" style="margin-top:8px">进入搬运 →</button>
+  </section>`;
+}
+
+/* ---------------- 搬运 ---------------- */
+function zonesHTML() {
+  return `
+  <div class="zone sell" data-zone="sell">
+    <b>💰 快卖区</b>
+    <span>按当前估值 75% 立即脱手，腾空间用。</span>
+  </div>
+  <div class="zone" data-zone="appraise">
+    <b>🔍 鉴定台 · 自己鉴定</b>
+    <span>支付 10% 估值，按难度与执照成功率揭晓；失败只扣费、不吞货。</span>
+  </div>
+  <div class="zone expert" data-zone="expert">
+    <b>🧑‍🔬 专家鉴定所</b>
+    <span>支付 25% 估值（执照升级后更低），必定鉴定成功，但不给执照经验。</span>
+  </div>
+  <div class="zone" data-zone="lock">
+    <b>🔓 开锁台</b>
+    <span>撬开套娃保险箱，产出物进入临时暂存槽。</span>
+  </div>`;
+}
+
+function stashHTML() {
+  if (!G.stash.length) return '<p class="hint">暂无物品（开锁 / 置换溢出时使用）。</p>';
+  return '<div class="stashbox">' + G.stash.map((it) => `
+    <div class="stashrow">
+      <i class="tagdot" style="background:${TAG_COLOR[it.tag]}"></i>
+      <span class="nm" title="${esc(it.name)}">${esc(it.name)}</span>
+      <span class="mini">${fmtC(it.value)}</span>
+      <button class="btn sm" data-act="stash-put" data-uid="${it.uid}">入库</button>
+      <button class="btn sm" data-act="stash-sell" data-uid="${it.uid}">快卖</button>
+    </div>`).join('') + '</div>';
+}
+
+function settleHTML() {
+  const c = G.container;
+  const sel = G.selectedUid ? findItemByRaw(G.selectedUid) : null;
+  const cCount = c ? c.items.length : 0;
+  return `
+  <div class="phasehead">
+    <h2>搬运与空间仓库管理</h2>
+    <p>第 ${G.boxIndex + 1} / 3 箱 · 拖拽入库 · R / 右键旋转 · 单物可置换</p>
+    ${stepsHTML()}
+  </div>
+  <div class="cols settle">
+    <section class="panel">
+      <div class="ptitle">集装箱 <span class="dim">剩余 ${cCount} 件</span>
+        <span class="spacer"></span>
+        <button class="btn sm" data-act="quick-sell-all" ${cCount ? '' : 'disabled'}>一键快卖剩余</button>
+      </div>
+      <div style="text-align:center">${boardHTML('c', { fog: false, cell: 36 })}</div>
+      ${detailHTML(sel)}
+    </section>
+    <section class="panel">
+      <div class="ptitle">今日委托 <span class="dim">${(G.contracts || []).filter((c) => c.status === 'open').length} 个进行中</span></div>
+      ${contractsHTML(true)}
+      <div class="sep"></div>
+      <div class="ptitle">操作处置区 <span class="dim">把物品拖到下方区域</span></div>
+      ${zonesHTML()}
+      <div class="ptitle">临时暂存槽 <span class="dim">${G.stash.length} 件</span></div>
+      ${stashHTML()}
+      <div class="sep"></div>
+      <button class="btn gold wide" data-act="next-box" ${cCount || G.stash.length ? 'disabled' : ''}>${G.boxIndex >= 2 ? '今日结算 →' : '下一箱 →'}</button>
+      <p class="hint">必须清空集装箱与暂存槽才能进入下一箱。塞不下就快卖。</p>
+    </section>
+    <section class="panel">
+      <div class="ptitle">个人仓库 <span class="dim">Lv.${G.warehouseLevel} · ${G.wItems.length} 件 / ${unlockedCount()} 格</span>
+        <span class="spacer"></span>
+        <button class="btn sm" data-act="sort">自动排序</button>
+      </div>
+      <div style="text-align:center">${boardHTML('w', { cell: 34 })}</div>
+      ${seriesSummaryHTML()}
+      <p class="hint">绿色 = 可放；黄色 = 只重叠 1 件，可置换；红色 = 越界 / 未解锁 / 重叠多件。</p>
+    </section>
+  </div>`;
+}
+
+/* ---------------- 结束 ---------------- */
+function endHTML(win) {
+  const days = G.day;
+  return `<div class="wrap"><div class="endcard ${win ? 'win' : 'lose'}">
+    <h1>${win ? '通关' : '破产'}</h1>
+    <div class="sub">${win ? '你把集装箱生意做成了' : '资金链断裂，拍卖场不再赊账'}</div>
+    <div class="grid2">
+      <div class="eitem"><span>最终现金</span><b>${fmtC(G.cash)}</b></div>
+      <div class="eitem"><span>经营天数</span><b>${days} 天</b></div>
+      <div class="eitem"><span>拍下集装箱</span><b>${G.stats.boxesWon} 箱</b></div>
+      <div class="eitem"><span>卖出物品</span><b>${G.stats.itemsSold} 件</b></div>
+      <div class="eitem"><span>仓库等级</span><b>Lv.${G.warehouseLevel}</b></div>
+      <div class="eitem"><span>通关目标</span><b>${fmtC(G.target)}</b></div>
+    </div>
+    <p class="mini">${win ? '玩法闭环验证完成：竞拍 → 开箱 → 装填 → 行情变现 → 扩容。' : '下次记得：陷阱箱要果断跳过，租金日前留足现金。'}</p>
+    <button class="btn gold" data-act="do-restart" style="margin-top:16px">再来一局</button>
+  </div></div>`;
+}
+
+function modalHTML() {
+  const m = G.modal;
+  return `<div class="modal-backdrop"><div class="modal">${m.html}
+    <div class="modal-btns">${(m.buttons || []).map((b) => `<button class="btn ${b.cls || ''}" data-act="${b.act}">${b.label}</button>`).join('')}</div>
+  </div></div>`;
+}
+
+function helpHTML() {
+  return `
+    <h3>玩法与操作</h3>
+    <p><b style="color:#e0b74a">日循环：</b>晨间筹备（卖货 / 买工具 / 扩仓库 / 选场次并付入场费）→ 侦查（12 秒，手电揭雾）→ 竞拍（3 名 AI，落槌 5 秒，加价重置 3 秒）→ 开箱（清危险品）→ 搬运（拖进仓库 / 快卖 / 鉴定 / 开锁）→ 日结（第 7 天收租金）。</p>
+    <p><b style="color:#e0b74a">网格：</b>仓库固定 12×12，Lv.1 只开放中心 8×8，Lv.2 开放 10×10，Lv.3 全开。集装箱按场次 5×4 / 6×5 / 8×6 / 10×7。</p>
+    <p><b style="color:#e0b74a">拖拽：</b>按住物品拖动；<b>R</b> 或鼠标右键旋转 90°；绿色可放，黄色只重叠 1 件可自动置换，红色放不下；<b>Esc</b> 取消并回到原位。</p>
+    <p><b style="color:#e0b74a">处置：</b>拖到「快卖区」按估价 75% 变现；拖到「鉴定台」自己鉴定（10% 费用，按难度和执照成功率揭晓真实倍率，失败只扣费、不吞货）；拖到「专家鉴定所」必定成功但费用 25% 起；拖到「开锁台」撬开套娃箱，产出进暂存槽。</p>
+    <p><b style="color:#e0b74a">鉴定难度：</b>普通物品自鉴 100%；疑难物品 Lv.1 时 55%，失败可再试；孤品在 Lv.1/2 只能找专家，Lv.3 可 50% 自鉴。专家永远可用，所以没有“等级不够就烂在手里”的死货。</p>
+    <p><b style="color:#e0b74a">鉴定执照：</b>只有自己鉴定成功才加经验（专家不加），4 次升 Lv.2、10 次升 Lv.3；升级会提高疑难/孤品成功率，并降低专家费用（25% → 23% → 20%）。这是鉴定专精，不是人物等级。</p>
+    <p><b style="color:#e0b74a">行情：</b>每天一个标签 +30~60%，一个标签 -20~30%，卖货按行情结算；晨间还会显示明日预告（60% 可信）和当日事件。</p>
+    <p><b style="color:#e0b74a">委托：</b>每天 2 个收货委托，交付符合标签 / 占格 / 估值要求的物品，获得“交付物估值 × 1.2 + 奖金”。交付物可来自仓库或当前集装箱；未完成不罚款，只损失机会。</p>
+    <p><b style="color:#e0b74a">套装：</b>部分物品属于系列（如海丝遗珍、冷战电波）。同系列全部成员都入库、且通过上下左右相邻连成一片时，所有成员售价 +20%~25%；拆开或卖出一件就失效。快卖、委托、紧急清仓不吃套装加成。</p>
+    <p><b style="color:#e0b74a">每日事件：</b>收藏家来访 / 港口罢工 / 海关严查 / 拍卖热 / 假货风波 / 行情平静，分别影响标签售价、危险品清理费、AI 出价或未鉴定物品售价。</p>
+    <p><b style="color:#e0b74a">胜负：</b>现金 ≥ 通关目标即胜利；现金为负且清仓也补不上则破产。</p>
+    <p><b style="color:#e0b74a">仓库与读档：</b>仓库外圈斜纹是未解锁杂物区，需晨间花 $30,000 / $280,000 扩容；1×1 小件会用前两个字做短标签。放入仓库的物品会写入浏览器本地存档，刷新后在开始界面点「继续上次」即可恢复（回到当天晨间，集装箱与竞拍进度不保存，入场费不会重复扣）。</p>
+    <p><b style="color:#e0b74a">数值说明：</b>演示模式压缩了场次价格与解锁门槛（初始 $8,000，目标 $500,000）；标准模式沿用策划案的场次价格 / 入场费 / 租金 / 解锁现金（初始 $5,000，目标 $10,000,000）。两种模式的物品价值密度、起拍价区间都集中在 <span class="mono">VENUES / STANDARD_TUNE / TIERS</span> 三张表里，可直接替换。</p>
+    <p class="mini">策划案原表里「单箱起拍 $500~$2,500」与「1×1 怀表 $2,200」直接相乘会形成极端暴利，因此 demo 把物品价值密度与场次价格重新对齐；机制（迷雾、竞拍、异形装填、行情、租金）未改动。</p>
+    <p class="mini">提示：箱门侧第 1 列默认可见，颜色对应标签；重量运单可以帮你判断是重货还是轻货。陷阱箱的起拍价往往高于真实价值，学会放弃。</p>`;
+}
+
+/* ---------------- 棋盘渲染 ---------------- */
+function isMobileLayout() {
+  if (typeof window === 'undefined') return false;
+  const touch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
+  return window.innerWidth <= 980 || (touch && window.innerWidth <= 1180);
+}
+
+/* 按视口和阶段计算单格尺寸，保证横屏手机三栏也能放下 */
+function fitCell(board, maxCell) {
+  if (!isMobileLayout()) return maxCell;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const isW = board === 'w';
+  const w = isW ? 12 : (G.container ? G.container.w : 5);
+  const h = isW ? 12 : (G.container ? G.container.h : 4);
+  const settle = G.phase === 'settle' || G.phase === 'dayend';
+  const portrait = vh > vw;
+  let widthBudget;
+  if (portrait) widthBudget = vw * 0.88;
+  else if (settle) {
+    const wide = vw > 980;
+    widthBudget = vw * (isW ? (wide ? 0.30 : 0.34) : (wide ? 0.28 : 0.31));
+  } else widthBudget = vw * 0.50;
+  const heightBudget = vh * (settle ? 0.64 : 0.68);
+  const fitted = Math.floor(Math.min(widthBudget / w, heightBudget / h));
+  return Math.max(14, Math.min(maxCell, fitted));
+}
+
+function boardHTML(board, opts) {
+  opts = opts || {};
+  const isW = board === 'w';
+  if (!isW && !G.container) return '';
+  const w = isW ? 12 : G.container.w;
+  const h = isW ? 12 : G.container.h;
+  const cell = fitCell(board, opts.cell || (isW ? 34 : 36));
+  const marks = (!isW && G.container.marks) ? G.container.marks : {};
+  let cells = '';
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let cls = 'cell';
+      if (isW) {
+        if (!isUnlocked(x, y)) cls += ' locked';
+      } else if (opts.fog) {
+        const i = y * w + x;
+        cls += G.container.revealed[i] ? ' rev' : ' fog';
+        if (marks[i]) cls += ' m-' + marks[i];
+      }
+      cells += `<div class="${cls}" data-x="${x}" data-y="${y}"></div>`;
+    }
+  }
+  return `<div class="board ${isW ? 'warehouse' : 'container'}" data-board="${board}" data-cell="${cell}"
+      style="--gw:${w};--gh:${h};--cell:${cell}px">
+    <div class="gridwrap">
+      <div class="grid">${cells}</div>
+      <div class="items">${itemsHTML(board, cell, opts)}</div>
+    </div>
+  </div>`;
+}
+
+function itemsHTML(board, cell, opts) {
+  const list = board === 'w' ? G.wItems : (G.container ? G.container.items : []);
+  const setStates = board === 'w' ? seriesStates() : null;
+  let out = '';
+  for (const it of list) {
+    const cells = shapeCells(it.shape, it.rot);
+    const bw = Math.max(...cells.map((c) => c[0])) + 1;
+    const bh = Math.max(...cells.map((c) => c[1])) + 1;
+    const activeSet = !!(setStates && it.series && setStates[it.series] && setStates[it.series].active);
+    let segs = '';
+    let vis = 0;
+    for (const [cx, cy] of cells) {
+      let visible = true;
+      if (board === 'c' && opts.fog) {
+        const i = (it.y + cy) * G.container.w + (it.x + cx);
+        visible = !!G.container.revealed[i];
+      }
+      if (!visible) continue;
+      vis++;
+      const color = TAG_COLOR[it.tag] || '#888';
+      segs += `<div class="seg ${it.unappraised ? 'q' : ''} ${activeSet ? 'set' : ''}" style="left:${cx * cell}px;top:${cy * cell}px;background:${color}"></div>`;
+    }
+    if (!segs) continue;
+    const full = board === 'w' ? true : (!opts.fog || vis === cells.length);
+    let label = '';
+    if (full && bw * cell >= 44 && bh * cell >= 28) {
+      label = `<div class="item-label" style="left:${(bw * cell) / 2}px;top:${(bh * cell) / 2}px">${esc(it.name)}${it.unappraised ? ' ?' : ''}</div>`;
+    } else if (full && bw * cell >= 30 && bh * cell >= 30) {
+      /* 1×1 / 小件也要有可识别的短标签，否则放到仓库里像消失了一样 */
+      label = `<div class="item-label tiny" style="left:${(bw * cell) / 2}px;top:${(bh * cell) / 2}px">${esc(it.name.slice(0, 2))}${it.unappraised ? '?' : ''}</div>`;
+    }
+    out += `<div class="item ${G.selectedUid === it.uid ? 'sel' : ''}" style="left:${it.x * cell}px;top:${it.y * cell}px;width:${bw * cell}px;height:${bh * cell}px">${segs}${label}</div>`;
+  }
+  return out;
+}
+
+function appraiseActionsHTML(it) {
+  if (!it || !it.unappraised) return '';
+  const chance = appraiseChance(it);
+  const tier = appraiseTier(it);
+  const self = chance > 0
+    ? `<button class="btn sm" data-act="appraise-selected">自己鉴定 ${fmtC(selfAppraiseFee(it))} · ${Math.round(chance * 100)}%</button>`
+    : '<button class="btn sm" disabled>自己鉴定 · 需专家</button>';
+  const expert = tier.name !== '普通'
+    ? `<button class="btn gold sm" data-act="expert-appraise-selected">找专家 ${fmtC(expertAppraiseFee(it))}</button>`
+    : '';
+  return self + expert;
+}
+
+function detailHTML(it) {
+  if (!it) return '<div class="detail empty">点击物品查看详情（拖拽可直接搬运）</div>';
+  const badges = [];
+  if (it.unappraised) badges.push('<span class="badge q">未鉴定</span>');
+  if (it.unappraised && it.appraisalTier !== 'common') badges.push(`<span class="badge setoff">${appraiseTierName(it)}</span>`);
+  if (it.isLock) badges.push('<span class="badge l">套娃箱</span>');
+  if (it.isDanger) badges.push('<span class="badge d">危险品</span>');
+  if (it.isRare) badges.push('<span class="badge r">稀有</span>');
+  if (it.series) {
+    const st = seriesStates()[it.series];
+    if (st) badges.push(`<span class="badge ${st.active ? 'seton' : 'setoff'}">${st.name} ${st.present}/${st.total}${st.active ? ' +' + Math.round(st.bonus * 100) + '%' : ''}</span>`);
+  }
+  const inContainer = it.board === 'c';
+  const showValue = !inContainer || G.phase === 'settle' || G.phase === 'unbox';
+  const setB = setBonusFor(it);
+  const actions = [];
+  if (G.phase === 'morning' && it.board === 'w') {
+    actions.push(`<button class="btn gold sm" data-act="sell-selected">出售 ${fmtC(salePrice(it))}</button>`);
+  }
+  if (G.phase === 'settle') {
+    if (it.board === 'c') {
+      actions.push(`<button class="btn sm" data-act="quick-sell-selected">快卖 ${fmtC(quickSellPrice(it))}</button>`);
+    }
+    if (it.isLock) actions.push(`<button class="btn sm" data-act="lock-selected">开锁 ${fmtC(lockFee(it))}</button>`);
+  }
+  (G.contracts || []).filter((c) => contractMatches(c, it)).forEach((c) => {
+    actions.push(`<button class="btn gold sm" data-act="deliver-contract" data-cid="${c.id}" data-uid="${it.uid}">交付 ${c.client} +${fmtC(contractReward(c, it))}</button>`);
+  });
+  const ap = appraiseActionsHTML(it);
+  if (ap) actions.push(ap);
+  return `<div class="detail">
+    <div class="dhead">
+      <span class="dname">${esc(it.name)}</span>
+      <span class="badge" style="border-color:${TAG_COLOR[it.tag]}66;color:${TAG_COLOR[it.tag]};background:${TAG_COLOR[it.tag]}14">${it.tag}</span>
+      ${badges.join('')}
+    </div>
+    <div class="kv">
+      <span>占格 <b>${it.cells}</b></span>
+      <span>单格 <b>${fmtC(it.value / it.cells)}</b></span>
+      ${it.unappraised ? `<span>鉴定难度 <b>${appraiseTierName(it)}</b></span>` : ''}
+      <span>${it.unappraised ? '估价（未鉴定）' : '估值'} <b>${showValue ? fmtC(it.value) : '未开箱'}</b></span>
+      ${it.board === 'w' ? `<span>今日售价 <b style="color:#a9d18e">${fmtC(salePrice(it))}</b></span>` : ''}
+      ${it.board === 'w' && it.series ? `<span>套装 <b style="color:${setB ? '#e0b74a' : '#8d7c63'}">${setB ? '+' + Math.round(setB * 100) + '%' : '未激活'}</b></span>` : ''}
+    </div>
+    ${actions.length ? `<div class="dactions">${actions.join('')}</div>` : ''}
+  </div>`;
+}
+
+/* =====================================================================
+   交互
+   ===================================================================== */
+let press = null;
+let lastBoard = null;
+let hlEls = [];
+let scanEls = [];
+let dragCell = 34;
+
+function toast(msg) {
+  const box = document.getElementById('toasts');
+  if (!box) return;
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = msg;
+  box.appendChild(d);
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 320); }, 1900);
+}
+
+function openModal(html, buttons, blocking) {
+  G.modal = { html, buttons: buttons || [{ label: '关闭', act: 'close-modal', cls: '' }], blocking: !!blocking };
+  render();
+}
+function closeModal() {
+  G.modal = null;
+  render();
+}
+
+function onClick(e) {
+  const actEl = e.target.closest('[data-act]');
+  if (!actEl || !G) return;
+  if (actEl.disabled) return;
+  e.preventDefault();
+  handleAct(actEl.dataset.act, actEl.dataset);
+}
+
+function handleAct(act, data) {
+  switch (act) {
+    case 'begin':
+      startGame(data.mode || 'demo');
+      break;
+    case 'resume':
+      resumeGame();
+      break;
+    case 'help':
+      openModal(helpHTML(), [{ label: '知道了', act: 'close-modal', cls: 'gold' }]);
+      break;
+    case 'close-modal':
+      closeModal();
+      break;
+    case 'restart':
+      openModal('<h3>重新开始？</h3><p>当前这一局的现金、仓库、天数都会清空。</p>',
+        [{ label: '取消', act: 'close-modal', cls: 'ghost' }, { label: '重开', act: 'do-restart', cls: 'red' }]);
+      break;
+    case 'do-restart':
+      startGame(G.mode);
+      break;
+    case 'select-venue': {
+      const id = Number(data.id);
+      const v = VENUES.find((x) => x.id === id);
+      if (!v || !venueUnlocked(v)) { toast('还没达到解锁现金'); break; }
+      G.venueId = id;
+      render();
+      break;
+    }
+    case 'buy-tool':
+      buyTool(data.id);
+      break;
+    case 'upgrade-warehouse':
+      upgradeWarehouse();
+      break;
+    case 'sort':
+      autoSort(false);
+      break;
+    case 'sort-force':
+      G.modal = null;
+      autoSort(true);
+      break;
+    case 'begin-day':
+      beginDay(false);
+      break;
+    case 'begin-day-force':
+      G.modal = null;
+      beginDay(true);
+      break;
+    case 'select-tool':
+      selectTool(data.id);
+      break;
+    case 'start-auction':
+      startAuction();
+      break;
+    case 'bid':
+      playerBid(data.kind);
+      break;
+    case 'pass':
+      playerPass();
+      break;
+    case 'after-auction':
+      afterAuctionAction();
+      break;
+    case 'enter-settle':
+      if (G.phase === 'unbox') { G.phase = 'settle'; render(); }
+      break;
+    case 'next-box':
+      nextBox();
+      break;
+    case 'quick-sell-all':
+      quickSellAllContainer();
+      break;
+    case 'sell-all-warehouse':
+      sellAllWarehouseConfirm();
+      break;
+    case 'confirm-sell-all':
+      G.modal = null;
+      sellAllWarehouse();
+      break;
+    case 'sell-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) sellFromWarehouse(it);
+      break;
+    }
+    case 'appraise-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) doAppraise(it, 'self');
+      break;
+    }
+    case 'expert-appraise-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) doAppraise(it, 'expert');
+      break;
+    }
+    case 'deliver-contract':
+      deliverContract(data.cid, Number(data.uid));
+      break;
+    case 'lock-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) openLockbox(it);
+      break;
+    }
+    case 'quick-sell-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) { const p = quickSellItem(it); toast('快卖 +' + fmtC(p)); render(); }
+      break;
+    }
+    case 'stash-put': {
+      const it = G.stash.find((x) => x.uid === Number(data.uid));
+      if (it) stashToWarehouse(it);
+      break;
+    }
+    case 'stash-sell': {
+      const it = G.stash.find((x) => x.uid === Number(data.uid));
+      if (it) stashSell(it);
+      break;
+    }
+    case 'next-day':
+      nextDay();
+      break;
+    case 'emergency-sell':
+      emergencySell();
+      break;
+    case 'declare-bankrupt':
+      declareBankrupt();
+      break;
+    case 'rotate-drag':
+      if (G.drag) rotateDragged();
+      break;
+    case 'cancel-drag':
+      if (G.drag) cancelDrag();
+      break;
+    default:
+      break;
+  }
+}
+
+function startGame(mode) {
+  clearSave();
+  newGame(mode);
+  G.phase = 'morning';
+  G.forecastResult = null;
+  setupDay();
+  render();
+  toast('已开局：' + MODES[mode].name + ' · 目标 ' + fmtC(G.target));
+}
+
+/* ---------------- 坐标 / 网格 ---------------- */
+function cellFromEvent(boardEl, e) {
+  const wrap = boardEl.querySelector('.gridwrap');
+  if (!wrap) return null;
+  const r = wrap.getBoundingClientRect();
+  const cell = parseFloat(boardEl.dataset.cell) || 34;
+  return {
+    x: Math.floor((e.clientX - r.left) / cell),
+    y: Math.floor((e.clientY - r.top) / cell),
+  };
+}
+function cellEl(boardEl, x, y) {
+  return boardEl.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+}
+function clearHl() {
+  hlEls.forEach((c) => c.classList.remove('ok', 'swap', 'bad'));
+  hlEls = [];
+  $$('.zone.hover').forEach((z) => z.classList.remove('hover'));
+}
+function clearScan() {
+  scanEls.forEach((c) => c.classList.remove('scan'));
+  scanEls = [];
+}
+
+function onPointerDown(e) {
+  if (!G || e.button !== 0) return;
+  if (G.phase === 'start' || G.phase === 'victory' || G.phase === 'gameover') return;
+  if (G.modal) return;
+  const boardEl = e.target.closest && e.target.closest('.board');
+  if (!boardEl) return;
+  const board = boardEl.dataset.board;
+  const pos = cellFromEvent(boardEl, e);
+  if (!pos) return;
+  lastBoard = { el: boardEl, board, gx: pos.x, gy: pos.y };
+  if (pos.x < 0 || pos.y < 0 || pos.x >= (board === 'w' ? 12 : G.container.w) || pos.y >= (board === 'w' ? 12 : G.container.h)) return;
+  const uid = occGet(board, pos.x, pos.y);
+  if (uid < 0) { press = null; return; }
+  const it = findItemByRaw(uid);
+  if (!it) { press = null; return; }
+  press = { it, board, gx: pos.x, gy: pos.y, sx: e.clientX, sy: e.clientY };
+  e.preventDefault();
+}
+
+function canDrag(board) {
+  if (G.phase === 'morning') return board === 'w';
+  if (G.phase === 'settle') return board === 'w' || board === 'c';
+  return false;
+}
+
+function onPointerMove(e) {
+  if (!G) return;
+  if (G.drag) { updateDrag(e); return; }
+  if (press) {
+    const dist = Math.hypot(e.clientX - press.sx, e.clientY - press.sy);
+    if (dist > 5 && canDrag(press.board)) {
+      startDrag(press, e);
+      return;
+    }
+  }
+  updateHover(e);
+}
+
+function onPointerUp(e) {
+  if (!G) return;
+  if (G.drag) { endDrag(e); press = null; lastBoard = null; return; }
+  if (press) {
+    if (G.phase === 'inspect' && G.selectedTool && lastBoard && lastBoard.board === 'c') {
+      applyTool(G.selectedTool, lastBoard.gx, lastBoard.gy);
+    } else {
+      G.selectedUid = press.it.uid;
+      render();
+    }
+    press = null;
+    lastBoard = null;
+    return;
+  }
+  if (G.phase === 'inspect' && G.selectedTool && lastBoard && lastBoard.board === 'c') {
+    applyTool(G.selectedTool, lastBoard.gx, lastBoard.gy);
+  }
+  lastBoard = null;
+}
+
+function onKeyDown(e) {
+  if (!G) return;
+  if (e.key === 'Escape') {
+    if (G.drag) { cancelDrag(); return; }
+    if (G.modal) { if (!G.modal.blocking) closeModal(); return; }
+    if (press) { press = null; return; }
+  }
+  if ((e.key === 'r' || e.key === 'R') && G.drag) {
+    e.preventDefault();
+    rotateDragged();
+  }
+}
+
+function onContextMenu(e) {
+  if (!G) return;
+  if (G.drag) { e.preventDefault(); rotateDragged(); return; }
+  if (e.target.closest && e.target.closest('.board')) e.preventDefault();
+}
+
+/* ---------------- 拖拽 ---------------- */
+function setDragTools(show) {
+  const el = document.getElementById('drag-tools');
+  if (el) el.classList.toggle('show', !!show);
+}
+
+function startDrag(p, e) {
+  const it = p.it;
+  const srcBoard = document.querySelector(`.board[data-board="${it.board}"]`);
+  dragCell = srcBoard ? (parseFloat(srcBoard.dataset.cell) || 34) : 34;
+  G.drag = {
+    item: it,
+    origin: { board: it.board, x: it.x, y: it.y, rot: it.rot },
+    relX: p.gx - it.x,
+    relY: p.gy - it.y,
+    lastX: e.clientX,
+    lastY: e.clientY,
+  };
+  G.selectedUid = it.uid;
+  setDragTools(true);
+  removeItem(it);
+  press = null;
+  buildGhost(it);
+  render();
+  updateDrag(e);
+}
+
+function buildGhost(it) {
+  const layer = document.getElementById('ghost-layer');
+  if (!layer) return;
+  const cell = dragCell;
+  const cells = shapeCells(it.shape, it.rot);
+  const bw = Math.max(...cells.map((c) => c[0])) + 1;
+  const bh = Math.max(...cells.map((c) => c[1])) + 1;
+  const g = document.createElement('div');
+  g.className = 'ghost';
+  g.style.width = bw * cell + 'px';
+  g.style.height = bh * cell + 'px';
+  g.innerHTML = cells.map(([cx, cy]) => `<div class="seg" style="left:${cx * cell}px;top:${cy * cell}px;width:${cell}px;height:${cell}px;background:${TAG_COLOR[it.tag] || '#888'}"></div>`).join('');
+  layer.innerHTML = '';
+  layer.appendChild(g);
+  G.ghostEl = g;
+}
+
+function updateDrag(e) {
+  const d = G.drag;
+  if (!d) return;
+  d.lastX = e.clientX;
+  d.lastY = e.clientY;
+  G.lastPE = e;
+  const g = G.ghostEl;
+  if (g) {
+    g.style.left = (e.clientX - (d.relX + 0.5) * dragCell) + 'px';
+    g.style.top = (e.clientY - (d.relY + 0.5) * dragCell) + 'px';
+  }
+  clearHl();
+  G.dropTarget = null;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el) return;
+  const zone = el.closest && el.closest('.zone');
+  if (zone) {
+    zone.classList.add('hover');
+    G.dropTarget = { type: 'zone', zone: zone.dataset.zone };
+    return;
+  }
+  const boardEl = el.closest && el.closest('.board');
+  if (!boardEl) return;
+  const board = boardEl.dataset.board;
+  const pos = cellFromEvent(boardEl, e);
+  if (!pos) return;
+  const x = pos.x - d.relX;
+  const y = pos.y - d.relY;
+  const res = canPlace(board, d.item, x, y, d.item.rot);
+  const cells = shapeCells(d.item.shape, d.item.rot);
+  const cls = res.ok ? 'ok' : (res.swap ? 'swap' : 'bad');
+  const c = G.container;
+  for (const [cx, cy] of cells) {
+    const gx = x + cx, gy = y + cy;
+    if (board === 'w') {
+      if (gx < 0 || gy < 0 || gx > 11 || gy > 11) continue;
+      const el2 = cellEl(boardEl, gx, gy);
+      if (el2) { el2.classList.add(cls); hlEls.push(el2); }
+    } else {
+      if (!c || gx < 0 || gy < 0 || gx >= c.w || gy >= c.h) continue;
+      const el2 = cellEl(boardEl, gx, gy);
+      if (el2) { el2.classList.add(cls); hlEls.push(el2); }
+    }
+  }
+  G.dropTarget = { type: 'board', board, x, y, res };
+}
+
+function rotateDragged() {
+  if (!G.drag) return;
+  G.drag.item.rot = (G.drag.item.rot + 1) % 4;
+  buildGhost(G.drag.item);
+  if (G.lastPE) updateDrag(G.lastPE);
+}
+
+function restoreItem(it, origin) {
+  placeItem(origin.board, it, origin.x, origin.y, origin.rot);
+}
+
+function cancelDrag() {
+  const d = G.drag;
+  if (!d) return;
+  G.drag = null;
+  G.dropTarget = null;
+  setDragTools(false);
+  document.getElementById('ghost-layer').innerHTML = '';
+  clearHl();
+  restoreItem(d.item, d.origin);
+  render();
+  toast('已取消拖拽，物品回到原位');
+}
+
+function endDrag(e) {
+  const d = G.drag;
+  if (!d) return;
+  setDragTools(false);
+  updateDrag(e);
+  const tgt = G.dropTarget;
+  G.drag = null;
+  G.dropTarget = null;
+  document.getElementById('ghost-layer').innerHTML = '';
+  clearHl();
+  const it = d.item;
+  const origin = d.origin;
+  if (!tgt) { restoreItem(it, origin); render(); return; }
+  if (tgt.type === 'zone') { resolveZone(tgt.zone, it, origin); return; }
+  if (tgt.board === 'w' && tgt.res.swap) {
+    const other = findItemByRaw(tgt.res.overlaps[0]);
+    if (!other) { restoreItem(it, origin); render(); toast('置换目标已失效'); return; }
+    removeItem(other);
+    placeItem('w', it, tgt.x, tgt.y, it.rot);
+    let spot = null;
+    if (origin.board === 'w' && canPlace('w', other, origin.x, origin.y, origin.rot).ok) {
+      spot = { x: origin.x, y: origin.y, rot: origin.rot };
+    }
+    if (!spot) spot = findSpot(other, 'w');
+    if (spot) placeItem('w', other, spot.x, spot.y, spot.rot);
+    else { stashAdd(other); toast('仓库已满：' + other.name + ' 放进暂存槽'); }
+    render();
+    toast('已置换：' + it.name + ' ↔ ' + other.name);
+    return;
+  }
+  if (tgt.res.ok) {
+    placeItem(tgt.board, it, tgt.x, tgt.y, it.rot);
+    render();
+    if (tgt.board === 'w') toast('已入库：' + it.name + ' · 仓库 ' + G.wItems.length + ' 件');
+    return;
+  }
+  restoreItem(it, origin);
+  render();
+  const reason = tgt.res.reason || '位置无效';
+  toast('放不下：' + reason + (reason === '未解锁区' ? '（晨间升级仓库可解锁外圈）' : ''));
+}
+
+function resolveZone(zone, it, origin) {
+  if (zone === 'sell') {
+    const p = quickSellPrice(it);
+    gain(p, '快卖 ' + it.name);
+    G.stats.itemsSold++;
+    toast('快卖 ' + it.name + '  +' + fmtC(p));
+    render();
+    return;
+  }
+  if (zone === 'appraise') {
+    if (!it.unappraised) { restoreItem(it, origin); render(); toast('这件物品不需要鉴定'); return; }
+    restoreItem(it, origin);
+    doAppraise(it, 'self');
+    return;
+  }
+  if (zone === 'expert') {
+    if (!it.unappraised) { restoreItem(it, origin); render(); toast('这件物品不需要鉴定'); return; }
+    restoreItem(it, origin);
+    doAppraise(it, 'expert');
+    return;
+  }
+  if (zone === 'lock') {
+    /* 拖拽时物品已被摘出棋盘，失败路径必须先放回，否则会凭空消失 */
+    if (!it.isLock) { restoreItem(it, origin); render(); toast('这不是套娃箱'); return; }
+    restoreItem(it, origin);
+    openLockbox(it);
+    return;
+  }
+  restoreItem(it, origin);
+  render();
+}
+
+/* ---------------- 悬停提示 / 扫描预览 ---------------- */
+function isFogPhase() {
+  return G.phase === 'inspect' || G.phase === 'auction';
+}
+function isItemFullyRevealed(it) {
+  const c = G.container;
+  if (!c) return false;
+  return shapeCells(it.shape, it.rot).every(([cx, cy]) => c.revealed[(it.y + cy) * c.w + (it.x + cx)]);
+}
+
+function showTip(html, x, y) {
+  const tip = document.getElementById('tip');
+  if (!tip) return;
+  tip.innerHTML = html;
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 10, x + 16)) + 'px';
+  tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 10, y + 16)) + 'px';
+}
+function hideTip() {
+  const tip = document.getElementById('tip');
+  if (tip) tip.style.display = 'none';
+}
+
+function updateHover(e) {
+  if (G.phase === 'start' || G.phase === 'victory' || G.phase === 'gameover') { hideTip(); clearScan(); return; }
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el) { hideTip(); clearScan(); return; }
+  const boardEl = el.closest && el.closest('.board');
+  if (!boardEl) { hideTip(); clearScan(); return; }
+  const board = boardEl.dataset.board;
+  const pos = cellFromEvent(boardEl, e);
+  if (!pos) { hideTip(); clearScan(); return; }
+  clearScan();
+  if (G.phase === 'inspect' && G.selectedTool && board === 'c') {
+    const area = G.selectedTool === 'flash' ? 2 : 3;
+    scanCells(area, pos.x, pos.y).forEach(([x, y]) => {
+      const c = cellEl(boardEl, x, y);
+      if (c) { c.classList.add('scan'); scanEls.push(c); }
+    });
+  }
+  if (pos.x < 0 || pos.y < 0) { hideTip(); return; }
+  if (board === 'w' && (pos.x > 11 || pos.y > 11)) { hideTip(); return; }
+  if (board === 'c' && G.container && (pos.x >= G.container.w || pos.y >= G.container.h)) { hideTip(); return; }
+  const uid = occGet(board, pos.x, pos.y);
+  if (uid < 0) { hideTip(); return; }
+  const it = findItemByRaw(uid);
+  if (!it) { hideTip(); return; }
+  const foggy = board === 'c' && isFogPhase() && !isItemFullyRevealed(it);
+  if (foggy) {
+    showTip(`<b>???</b><br><span class="mini">迷雾中的占格，用工具揭开</span>`, e.clientX, e.clientY);
+    return;
+  }
+  const known = board === 'w' || G.phase === 'settle' || G.phase === 'unbox' || !isFogPhase() || isItemFullyRevealed(it);
+  const info = `<br><span class="mini">${it.tag} · ${it.cells} 格${known ? ' · 单格 ' + fmtC(it.value / it.cells) : ''}</span>`;
+  const value = known ? `<br>${it.unappraised ? '未鉴定估价' : '估值'} <b>${fmtC(it.value)}</b>` : '';
+  showTip(`<b>${esc(it.name)}</b>${info}${value}`, e.clientX, e.clientY);
+}
+
+/* ---------------- 启动 ---------------- */
+/* ---------------- 手机横屏 / 视口适配 ---------------- */
+let landscapeTried = false;
+let resizeTimer = null;
+let lastViewport = (typeof window !== 'undefined')
+  ? { w: window.innerWidth, h: window.innerHeight }
+  : { w: 1440, h: 900 };
+
+function tryLandscape(silent) {
+  try {
+    const el = document.documentElement;
+    const lock = function () {
+      try {
+        if (typeof screen !== 'undefined' && screen.orientation && screen.orientation.lock) {
+          const p = screen.orientation.lock('landscape');
+          if (p && p.catch) p.catch(function () {});
+        } else if (typeof screen !== 'undefined' && screen.lockOrientation) {
+          screen.lockOrientation('landscape');
+        }
+      } catch (err) { /* ignore */ }
+    };
+    let req = null;
+    if (el.requestFullscreen) req = el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    if (req && req.then) req.then(lock).catch(function () {});
+    else lock();
+  } catch (err) {
+    if (!silent) toast('当前浏览器不支持自动横屏，请手动旋转手机');
+  }
+}
+
+function autoLandscapeOnce() {
+  if (landscapeTried || !isMobileLayout()) return;
+  landscapeTried = true;
+  tryLandscape(true);
+}
+
+function onViewportChange() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const rotated = (w > h) !== (lastViewport.w > lastViewport.h);
+  const big = Math.abs(w - lastViewport.w) > 40 || Math.abs(h - lastViewport.h) > 100;
+  if (!rotated && !big) return;
+  lastViewport = { w, h };
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (G && !G.drag) render();
+  }, 180);
+}
+
+function boot() {
+  document.addEventListener('click', onClick);
+  document.addEventListener('pointerdown', onPointerDown, { passive: false });
+  document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('pointerup', onPointerUp);
+  document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('contextmenu', onContextMenu);
+  document.addEventListener('pointercancel', () => { if (G && G.drag) cancelDrag(); press = null; });
+  window.addEventListener('blur', () => { if (G && G.drag) cancelDrag(); press = null; });
+  const dragTools = document.getElementById('drag-tools');
+  if (dragTools) {
+    ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((ev) => {
+      dragTools.addEventListener(ev, (e) => e.stopPropagation());
+    });
+  }
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', onViewportChange);
+  document.addEventListener('click', autoLandscapeOnce, { capture: true, once: true });
+  setTimeout(function () { if (isMobileLayout()) tryLandscape(true); }, 800);
+  if (typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent || '')) {
+    document.documentElement.classList.add('wechat');
+  }
+  newGame('demo');
+  render();
+  const bootApp = document.getElementById('app');
+  if (bootApp) bootApp.setAttribute('data-ready', '1');
+  document.documentElement.classList.add('ready');
+  setInterval(gameLoop, 100);
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+} else if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    CFG, MODES, VENUES, ITEMS, SHAPES, TIERS,
+    genContainer, makeItem, shapeCells, shapeDims, newGame,
+    getG: () => G, rollMarket, roundNice, venueOf, STANDARD_TUNE,
+  };
+}
+</script>
+</body>
+</html>
