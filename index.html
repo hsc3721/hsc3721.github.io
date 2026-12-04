@@ -72,6 +72,9 @@ button{font-family:inherit}
 .ptitle .spacer{flex:1}
 .ptitle + .ptitle{margin-top:14px}
 .dim{color:#8d7c63;font-weight:400;font-size:11.5px;letter-spacing:0}
+.boxstats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:7px 9px;border:1px solid #3c3224;border-radius:8px;background:#14110c;font-size:11px;color:#bfae91}
+.boxstats b{color:#f3e7ce;font-family:ui-monospace,Consolas,monospace}
+.boxstats b.pos{color:#a9d18e}
 .hint{color:#8d7c63;font-size:11.5px;line-height:1.6;margin:8px 0 0}
 .sep{height:1px;background:#3a3023;margin:12px 0}
 
@@ -173,6 +176,26 @@ button{font-family:inherit}
   color:#fff;font-weight:900;font-size:12px;text-shadow:0 1px 2px #000;
 }
 .item.sel .seg{box-shadow:inset 0 0 0 3px #fff,0 0 16px #ffffff88}
+.item .qmark{
+  position:absolute;left:2px;top:2px;z-index:3;font-size:9px;line-height:1;
+  padding:1px 3px;border:1px solid;border-radius:4px;background:#0e0c09cc;
+  font-weight:900;pointer-events:none;
+}
+.item.rar-common .seg{border-color:#d8dde0}
+.item.rar-rare .seg{border-color:#4f9ed8;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 0 8px #4f9ed855}
+.item.rar-epic .seg{border-color:#a06bd6;box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 0 10px #a06bd666}
+.item.rar-legendary .seg{border-color:#e0b74a;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16),0 0 12px #e0b74a88}
+.item.rar-common .item-label{color:#f1f3f4}
+.item.rar-rare .item-label{color:#a9d8ff}
+.item.rar-epic .item-label{color:#d6b5ff}
+.item.rar-legendary .item-label{color:#ffe38a}
+.item.q-broken .seg{border-style:dashed;opacity:.82}
+.item.q-perfect .seg{outline:1px solid #e0b74a88;outline-offset:-1px}
+.item.sel .seg{box-shadow:inset 0 0 0 3px #fff,0 0 16px #ffffff88}
+.item.dragging{opacity:0}
+@keyframes legendaryPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.item.rar-legendary{animation:legendaryPulse 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.item.rar-legendary{animation:none}}
 .item-label.tiny{font-size:9px;letter-spacing:0;opacity:.95}
 .item-label{
   position:absolute;transform:translate(-50%,-50%);
@@ -208,10 +231,6 @@ button{font-family:inherit}
 .zone.expert{border-color:#4f6278;background:#131821}
 .zone.expert b{color:#bcd4ef}
 .zone .zprice{color:#a9d18e;font-weight:800}
-.licensebox{border:1px solid #3d3325;border-radius:9px;background:#16120d;padding:9px 10px}
-.lichead{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#f2e6cf}
-.licensebox .bar{margin-top:6px}
-.licensebox .hint{margin-top:6px}
 
 .stashbox{border:1px solid #3d3325;border-radius:10px;padding:8px;background:#14110c}
 .stashrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed #2c2519;font-size:12px}
@@ -232,6 +251,8 @@ button{font-family:inherit}
 
 .toollist{display:flex;flex-direction:column;gap:7px}
 .toolcard{display:flex;align-items:center;gap:9px;border:1px solid #3d3325;border-radius:9px;padding:8px 9px;background:#16120d;cursor:pointer;transition:.1s}
+.toolcard.off{opacity:.7}
+.toolcard .nm .mini{font-size:9px;color:#8d7c63}
 .toolcard:hover{border-color:#8a6f43;background:#1d1811}
 .toolcard.sel{border-color:#e0b74a;box-shadow:0 0 0 1px #e0b74a55,inset 0 0 18px #e0b74a14}
 .toolcard.used{opacity:.45}
@@ -389,7 +410,7 @@ button{font-family:inherit}
   .steps{ display:none; }
   .panel{ padding:7px; border-radius:9px; }
   .panel.tight{ padding:6px; }
-  .ptitle{ font-size:10.5px; margin-bottom:5px; gap:5px; }
+  .ptitle{ font-size:10.5px; margin-bottom:5px; gap:5px; flex-wrap:wrap; row-gap:4px; }
   .ptitle::before{ height:11px; width:3px; }
   .dim,.hint,.mini{ font-size:9.5px; }
   .hint{ line-height:1.35; margin-top:5px; }
@@ -409,6 +430,7 @@ button{font-family:inherit}
   .seg{ border-width:1px; border-radius:4px; }
   .item-label{ font-size:8px; line-height:1.05; }
   .item-label.tiny{ font-size:7px; }
+  .item .qmark{ font-size:7px; padding:0 2px; }
   .detail{ margin-top:6px; padding:6px; border-radius:8px; }
   .detail.empty{ display:none; }
   .dname{ font-size:12px; }
@@ -450,9 +472,6 @@ button{font-family:inherit}
   .cc-reward{ display:none; }
   .setstrip{ gap:4px; margin-top:5px; }
   .setchip{ font-size:8.5px; padding:1px 6px; }
-  .licensebox{ padding:6px; border-radius:7px; }
-  .licensebox .mini{ display:none; }
-  .lichead{ font-size:10.5px; }
   .auc-price{ font-size:28px; }
   .auc-sub{ font-size:9px; margin-bottom:2px; }
   .auc-lead{ font-size:11px; margin-top:3px; }
@@ -590,11 +609,12 @@ const CFG = {
   inspectSeconds: 12,
   auctionSeconds: 5,
   bidResetSeconds: 3,
-  quickSellRate: 0.75,
+  quickSellRate: 1,
   aiCount: 3,
 };
 
 const TAGS = ['古董', '电子', '奢品', '重工', '危险', '杂项'];
+const MARKET_TAGS = TAGS.filter((t) => t !== '危险');
 const TAG_COLOR = {
   '古董': '#c9a227',
   '电子': '#4f9ed8',
@@ -602,6 +622,7 @@ const TAG_COLOR = {
   '重工': '#8d94a0',
   '危险': '#d9543c',
   '杂项': '#7f9a6f',
+  '垃圾': '#6f6a62',
 };
 
 const MODES = {
@@ -679,7 +700,46 @@ const SHAPES = {
   'Z4': [[0, 0], [1, 0], [1, 1], [2, 1]],
 };
 
-/* 物品库：density = 单格价值密度（相对值，按场次 scale 放大） */
+/* ---------------- 稀有度 / 品质 ---------------- */
+const RARITIES = [
+  { id: 'common',    name: '普通', rank: 1, color: '#f1f3f4', symbol: '●', priceMul: 1.00, variance: 0.05, expertRate: 0.05, expertMin: 50,  expertWait: 1, unappraisedChance: 0.25 },
+  { id: 'rare',      name: '稀有', rank: 2, color: '#4f9ed8', symbol: '◆', priceMul: 1.35, variance: 0.15, expertRate: 0.08, expertMin: 100, expertWait: 1, unappraisedChance: 0.70 },
+  { id: 'epic',      name: '史诗', rank: 3, color: '#a06bd6', symbol: '✦', priceMul: 2.00, variance: 0.22, expertRate: 0.12, expertMin: 300, expertWait: 2, unappraisedChance: 1.00 },
+  { id: 'legendary', name: '传说', rank: 4, color: '#e0b74a', symbol: '♛', priceMul: 3.20, variance: 0.35, expertRate: 0.18, expertMin: 800, expertWait: 3, unappraisedChance: 1.00 },
+];
+const RARITY_BY_ID = {};
+RARITIES.forEach((r) => { RARITY_BY_ID[r.id] = r; });
+const EXPERT_STASH_LIMIT = 6;
+
+const QUALITIES = [
+  { id: 'broken',  name: '损坏', rank: 1, color: '#d9543c', short: '损', mul: 0.35 },
+  { id: 'poor',    name: '差',   rank: 2, color: '#c98a4b', short: '差', mul: 0.60 },
+  { id: 'normal',  name: '一般', rank: 3, color: '#c9b795', short: '一', mul: 1.00 },
+  { id: 'good',    name: '优秀', rank: 4, color: '#6fbf8a', short: '优', mul: 1.35 },
+  { id: 'perfect', name: '完美', rank: 5, color: '#e0b74a', short: '完', mul: 1.80 },
+];
+const QUALITY_BY_ID = {};
+QUALITIES.forEach((q) => { QUALITY_BY_ID[q.id] = q; });
+
+/* 按场次 id 的掉落权重，顺序与 RARITIES / QUALITIES 一致 */
+const RARITY_ODDS = {
+  1: [98.5, 1.3, 0.15, 0.05],
+  2: [96.5, 2.8, 0.6, 0.1],
+  3: [94, 4.5, 1.3, 0.2],
+  4: [91, 6.8, 1.9, 0.3],
+};
+const QUALITY_ODDS = {
+  1: [18, 30, 38, 11, 3],
+  2: [14, 27, 40, 15, 4],
+  3: [10, 24, 40, 20, 6],
+  4: [7, 20, 38, 25, 10],
+};
+const RARITY_FLOOR_BY_ID = {};
+const ITEM_DROP_WEIGHT = {
+  I_105: 6, I_109: 6, I_116: 3, I_122: 4, I_123: 3, I_124: 2,
+};
+
+/* 物品库：density = 单格价值密度（相对值，按场次 scale 放大）；basePrice 由 density×格数换算 */
 const ITEMS = [
   { id: 'I_101', name: '瑞士古董怀表', shape: '1x1', tag: '古董', density: 2200, kg: 0.3, appraisable: true },
   { id: 'I_102', name: '整箱复古卡带', shape: '2x2', tag: '电子', density: 1400, kg: 1.2 },
@@ -705,9 +765,40 @@ const ITEMS = [
   { id: 'I_122', name: '古董留声机', shape: 'L4', tag: '古董', density: 2000, kg: 5, appraisable: true },
   { id: 'I_123', name: '金条木箱', shape: '1x1', tag: '杂项', density: 6000, kg: 12, rare: true },
   { id: 'I_124', name: '未署名油画', shape: '2x3', tag: '古董', density: 5000, kg: 4, rare: true, appraisable: true },
+  /* ---- 主题货源：中国 ---- */
+  { id: 'I_125', name: '景德镇青花瓷瓶', shape: '1x2', tag: '古董', density: 2600, kg: 4, origin: 'cn' },
+  { id: 'I_126', name: '普洱茶饼', shape: '1x1', tag: '杂项', density: 1200, kg: 0.5, origin: 'cn' },
+  { id: 'I_127', name: '老式红灯收音机', shape: '2x2', tag: '电子', density: 1200, kg: 3, origin: 'cn' },
+  { id: 'I_128', name: '玉雕摆件', shape: '2x2', tag: '古董', density: 2400, kg: 5, origin: 'cn' },
+  /* ---- 主题货源：阿根廷 ---- */
+  { id: 'I_129', name: '手工马鞍皮箱', shape: '2x2', tag: '奢品', density: 2000, kg: 4, origin: 'ar' },
+  { id: 'I_130', name: '马尔贝克红酒', shape: '1x1', tag: '奢品', density: 2200, kg: 1.5, origin: 'ar' },
+  { id: 'I_131', name: '足球纪念球衣', shape: '1x2', tag: '杂项', density: 1200, kg: 0.5, origin: 'ar' },
+  { id: 'I_132', name: '银制马黛茶具', shape: '1x1', tag: '古董', density: 2500, kg: 0.8, origin: 'ar' },
+  /* ---- 主题货源：德国 ---- */
+  { id: 'I_133', name: '徕卡相机', shape: '1x2', tag: '电子', density: 2800, kg: 0.8, origin: 'de' },
+  { id: 'I_134', name: '精密机床零件', shape: '2x2', tag: '重工', density: 1100, kg: 6, origin: 'de' },
+  { id: 'I_135', name: '啤酒杯套装', shape: '1x1', tag: '杂项', density: 900, kg: 2, origin: 'de' },
+  { id: 'I_136', name: '旧工业钟', shape: '2x2', tag: '重工', density: 1600, kg: 5, origin: 'de' },
+  /* ---- 主题货源：日本 ---- */
+  { id: 'I_137', name: '昭和铁皮玩具', shape: '1x1', tag: '古董', density: 1800, kg: 0.4, origin: 'jp' },
+  { id: 'I_138', name: '武士刀·古鞘', shape: '1x4', tag: '古董', density: 2800, kg: 2, origin: 'jp' },
+  { id: 'I_139', name: '便携录音机', shape: '2x2', tag: '电子', density: 1500, kg: 2, origin: 'jp' },
+  { id: 'I_140', name: '漆器茶盒', shape: '1x2', tag: '奢品', density: 2100, kg: 1, origin: 'jp' },
+  /* ---- 主题货源：意大利 ---- */
+  { id: 'I_141', name: '手工皮鞋', shape: '1x2', tag: '奢品', density: 2000, kg: 1, origin: 'it' },
+  { id: 'I_142', name: '歌剧黑胶', shape: '1x2', tag: '古董', density: 1800, kg: 0.8, origin: 'it' },
+  { id: 'I_143', name: '设计台灯', shape: '2x2', tag: '奢品', density: 1700, kg: 4, origin: 'it' },
+  { id: 'I_144', name: '橄榄木箱', shape: '2x2', tag: '杂项', density: 1000, kg: 5, origin: 'it' },
 ];
 const DEF_BY_ID = {};
-ITEMS.forEach((d) => { DEF_BY_ID[d.id] = d; d.cellsCount = SHAPES[d.shape].length; });
+ITEMS.forEach((d) => {
+  d.cellsCount = SHAPES[d.shape].length;
+  d.basePrice = Math.max(0, Math.round(Number(d.basePrice) || (Number(d.density) || 0) * d.cellsCount));
+  d.dropWeight = Number(d.dropWeight) || ITEM_DROP_WEIGHT[d.id] || 10;
+  d.rarityFloor = d.rarityFloor || RARITY_FLOOR_BY_ID[d.id] || 'common';
+  DEF_BY_ID[d.id] = d;
+});
 
 const TREASURE_IDS = ['I_123', 'I_124', 'I_116', 'I_101', 'I_109', 'I_118'];
 
@@ -725,7 +816,71 @@ ITEMS.forEach((d) => {
   }
 });
 
-/* ---------------- 每日委托客户 ---------------- */
+/* ---------------- 货源来源：决定主题、运单与垃圾诱饵 ---------------- */
+const ORIGINS = [
+  {
+    id: 'cn', name: '中国', port: '上海港',
+    itemIds: ['I_125', 'I_126', 'I_127', 'I_128'],
+    trashDecoys: [
+      { name: '未标识木箱', shape: '1x1', tag: '杂项', kg: 2 },
+      { name: '旧纸箱', shape: '1x2', tag: '杂项', kg: 1 },
+      { name: '散装塑料件', shape: '2x2', tag: '杂项', kg: 3 },
+      { name: '生锈铁皮盒', shape: '1x1', tag: '重工', kg: 4 },
+    ],
+  },
+  {
+    id: 'ar', name: '阿根廷', port: '布宜诺斯艾利斯港',
+    itemIds: ['I_129', 'I_130', 'I_131', 'I_132'],
+    trashDecoys: [
+      { name: '旧皮革边角料', shape: '1x1', tag: '杂项', kg: 1 },
+      { name: '空酒箱', shape: '1x2', tag: '杂项', kg: 2 },
+      { name: '破损球衣箱', shape: '2x2', tag: '杂项', kg: 2 },
+      { name: '杂货纸箱', shape: '1x1', tag: '杂项', kg: 1 },
+    ],
+  },
+  {
+    id: 'de', name: '德国', port: '汉堡港',
+    itemIds: ['I_133', 'I_134', 'I_135', 'I_136'],
+    trashDecoys: [
+      { name: '旧零件箱', shape: '1x1', tag: '重工', kg: 5 },
+      { name: '废铁盒', shape: '1x2', tag: '重工', kg: 4 },
+      { name: '旧包装箱', shape: '2x2', tag: '杂项', kg: 2 },
+      { name: '散装工业件', shape: '1x1', tag: '重工', kg: 3 },
+    ],
+  },
+  {
+    id: 'jp', name: '日本', port: '横滨港',
+    itemIds: ['I_137', 'I_138', 'I_139', 'I_140'],
+    trashDecoys: [
+      { name: '旧玩具箱', shape: '1x1', tag: '杂项', kg: 1 },
+      { name: '破木盒', shape: '1x2', tag: '杂项', kg: 1 },
+      { name: '杂货纸箱', shape: '1x1', tag: '杂项', kg: 1 },
+      { name: '旧电器壳', shape: '2x2', tag: '电子', kg: 3 },
+    ],
+  },
+  {
+    id: 'it', name: '意大利', port: '热那亚港',
+    itemIds: ['I_141', 'I_142', 'I_143', 'I_144'],
+    trashDecoys: [
+      { name: '旧鞋盒', shape: '1x1', tag: '杂项', kg: 1 },
+      { name: '空木箱', shape: '1x2', tag: '杂项', kg: 2 },
+      { name: '布料边角箱', shape: '2x2', tag: '杂项', kg: 2 },
+      { name: '杂货纸箱', shape: '1x1', tag: '杂项', kg: 1 },
+    ],
+  },
+];
+const ORIGIN_BY_ID = {};
+ORIGINS.forEach((o) => { ORIGIN_BY_ID[o.id] = o; });
+const ORIGIN_ITEM_IDS = {};
+ORIGINS.forEach((o) => { o.itemIds.forEach((id) => { ORIGIN_ITEM_IDS[id] = o.id; }); });
+
+const RARITY_CAPS = { legendary: 1, epic: 3, rare: 5, common: Infinity };
+const CONTAINER_MIN_VALUE_RATE = 0.80;
+const GUARANTEED_LOCKBOXES = 1;
+const TRASH_MIN = 2;
+const TRASH_MAX = 5;
+
+
 const CONTRACT_CLIENTS = [
   { name: '老陈', icon: '🧔', tags: ['古董', '重工'] },
   { name: '铁皮杰克', icon: '🧢', tags: ['杂项', '重工'] },
@@ -740,34 +895,79 @@ const DAY_EVENTS = [
   { id: 'port', name: '港口罢工', icon: '🚢', weight: 14, desc: '电子类售价 -20%。', mods: { tag: { '电子': -0.20 } } },
   { id: 'customs', name: '海关严查', icon: '🛃', weight: 12, desc: '危险品清理费 ×2。', mods: { cleanup: 2 } },
   { id: 'hot', name: '拍卖热', icon: '🔥', weight: 12, desc: 'AI 跟价更凶，出价上限 +15%。', mods: { ai: 1.15 } },
-  { id: 'fake', name: '假货风波', icon: '🎭', weight: 10, desc: '未鉴定物品售价 -15%。', mods: { unappraised: -0.15 } },
 ];
 
-/* ---------------- 鉴定难度 / 执照 ---------------- */
-const APPRAISAL_TIERS = {
-  common: { name: '普通', selfRate: 0.10, expertRate: 0.25, success: [1, 1, 1], multMin: 0.50, multMax: 2.50 },
-  hard: { name: '疑难', selfRate: 0.10, expertRate: 0.25, success: [0.55, 0.70, 0.85], multMin: 0.35, multMax: 4.00 },
-  expert: { name: '孤品', selfRate: 0.10, expertRate: 0.25, success: [0, 0, 0.50], multMin: 0.25, multMax: 6.00 },
-};
-const APPRAISAL_BY_ID = {
-  I_101: 'common', I_105: 'hard', I_109: 'hard',
-  I_116: 'expert', I_118: 'common', I_122: 'common', I_124: 'expert',
-};
-ITEMS.forEach((d) => { d.appraisal = APPRAISAL_BY_ID[d.id] || 'common'; });
-const LICENSE_TIERS = [
-  { level: 1, need: 0, label: '学徒', expertRate: 0.25 },
-  { level: 2, need: 4, label: '行家', expertRate: 0.23 },
-  { level: 3, need: 10, label: '权威', expertRate: 0.20 },
-];
+/* ---------------- 工具等级 / 升级费用 ---------------- */
+const MODE_TOOL_COST_MULT = { demo: 1, standard: 10 };
 
 const TOOLS = [
-  { id: 'flash', name: '强光手电', price: 0, area: '2×2', icon: '🔦', desc: '永久揭开 2×2 迷雾，看清占格。' },
-  { id: 'metal', name: '金属探测器', price: 3500, area: '3×3', icon: '📡', desc: '蓝框标出 3×3 内的重工/电子/保险箱占格。' },
-  { id: 'thermal', name: '便携热成像仪', price: 18000, area: '全箱', icon: '🌡️', desc: '红框直接标出整箱危险品格。' },
-  { id: 'scope', name: '工业内窥镜', price: 120000, area: '3×3', icon: '🔬', desc: '金框标出 3×3 内的高价值占格。' },
+  { id: 'flash', name: '强光手电', kind: 'explore', icon: '🔦', start: 1, costs: [0, 0, 2000, 15000, 60000], areas: [0, 2, 3, 4, 5], desc: '揭开一片迷雾，看清占格。' },
+  { id: 'metal', name: '金属探测器', kind: 'explore', icon: '📡', start: 0, costs: [0, 3500, 15000, 60000, 200000], areas: [0, 3, 4, 5, 6], desc: '标出范围内的重工 / 电子 / 保险箱占格。' },
+  { id: 'thermal', name: '便携热成像仪', kind: 'explore', icon: '🌡️', start: 0, costs: [0, 18000, 40000, 150000, 450000], areas: [0, 3, 4, 5, 'full'], desc: '标出范围内的危险品格；满级扫描全箱。' },
+  { id: 'scope', name: '工业内窥镜', kind: 'explore', icon: '🔬', start: 0, costs: [0, 120000, 180000, 400000, 800000], areas: [0, 3, 4, 5, 6], desc: '标出范围内价值最高的若干件。' },
+  { id: 'appraise', name: '鉴定工具箱', kind: 'work', icon: '🔍', start: 1, costs: [0, 0, 15000, 90000, 300000], desc: '鉴定对应稀有度的物品。' },
+  { id: 'repair', name: '修复工具台', kind: 'work', icon: '🛠️', start: 1, costs: [0, 0, 10000, 70000, 220000], desc: '把低品质物品逐级修复。' },
 ];
 const TOOL_BY_ID = {};
 TOOLS.forEach((t) => { TOOL_BY_ID[t.id] = t; });
+
+/* ---------------- 贷款 ---------------- */
+const LOAN_OFFERS = [
+  { id: 'small', name: '小额周转', principal: 30000, rate: 0.10, term: 5 },
+  { id: 'medium', name: '扩张贷款', principal: 100000, rate: 0.12, term: 6 },
+  { id: 'large', name: '豪赌贷款', principal: 300000, rate: 0.15, term: 7 },
+];
+const LOAN_MODE_MULT = { demo: 1, standard: 10 };
+function loanOffer(id) {
+  const base = LOAN_OFFERS.find((o) => o.id === id);
+  if (!base) return null;
+  const mult = G && G.mode === 'standard' ? LOAN_MODE_MULT.standard : LOAN_MODE_MULT.demo;
+  const principal = Math.round(base.principal * mult);
+  const total = Math.round(principal * (1 + base.rate));
+  return {
+    id: base.id,
+    name: base.name,
+    principal,
+    rate: base.rate,
+    term: base.term,
+    total,
+    daily: Math.ceil(total / base.term),
+  };
+}
+function defaultToolLevels() {
+  const out = {};
+  TOOLS.forEach((t) => { out[t.id] = t.start || 0; });
+  return out;
+}
+function normalizeToolLevels(levels, legacyTools) {
+  const out = defaultToolLevels();
+  if (levels && typeof levels === 'object') {
+    TOOLS.forEach((t) => {
+      const v = Number(levels[t.id]);
+      if (Number.isFinite(v)) out[t.id] = clamp(Math.floor(v), 0, 4);
+    });
+  } else if (legacyTools && typeof legacyTools === 'object') {
+    ['flash', 'metal', 'thermal', 'scope'].forEach((id) => { out[id] = legacyTools[id] ? 1 : 0; });
+  }
+  return out;
+}
+function toolLevel(id) {
+  return G && G.toolLevels ? (Number(G.toolLevels[id]) || 0) : 0;
+}
+function toolCost(id, target) {
+  const t = TOOL_BY_ID[id];
+  if (!t) return 0;
+  const mult = G && G.mode === 'standard' ? MODE_TOOL_COST_MULT.standard : MODE_TOOL_COST_MULT.demo;
+  return Math.round((t.costs[target] || 0) * mult);
+}
+function toolEffect(id) {
+  const lv = toolLevel(id);
+  if (id === 'flash') return { area: lv + 1 };
+  if (id === 'metal') return { area: lv + 2 };
+  if (id === 'thermal') return { area: lv >= 4 ? 'full' : lv + 2 };
+  if (id === 'scope') return { area: lv + 2, top: lv };
+  return {};
+}
 
 const PORTS = {
   '古董': '香港荷李活道',
@@ -817,7 +1017,7 @@ function newGame(mode) {
     warehouseLevel: 1,
     wItems: [],
     wOcc: new Array(144).fill(-1),
-    tools: { flash: true, metal: false, thermal: false, scope: false },
+    toolLevels: defaultToolLevels(),
     toolUsed: {},
     selectedTool: null,
     venueId: 1,
@@ -827,6 +1027,9 @@ function newGame(mode) {
     ai: [],
     auction: null,
     stash: [],
+    expertQueue: [],
+    expertDone: [],
+    expertSuccessUids: [],
     uid: 1,
     selectedUid: null,
     inspectLeft: 0,
@@ -835,6 +1038,8 @@ function newGame(mode) {
     daySpend: 0,
     dayWins: 0,
     rentPaid: 0,
+    dayLoanPaid: 0,
+    loan: null,
     freeEntry: false,
     contracts: [],
     forecast: null,
@@ -842,9 +1047,8 @@ function newGame(mode) {
     dayEvent: null,
     wRev: 0,
     _seriesCache: { rev: -1, states: null },
-    license: { level: 1, xp: 0 },
     notes: [],
-    stats: { boxesWon: 0, boxesSeen: 0, itemsSold: 0, contractsDone: 0 },
+    stats: { boxesWon: 0, boxesSeen: 0, itemsSold: 0, contractsDone: 0, appraisals: 0, repairs: 0, toolUpgrades: 0, expertSent: 0, expertClaimed: 0, loansTaken: 0, loanInterestPaid: 0 },
   };
 }
 
@@ -857,26 +1061,28 @@ function saveSnapshot() {
     /* 拖拽期间物品暂时离板，写入会把它弄丢 */
     if (G.drag) return;
     const data = {
-      v: 3,
+      v: 7,
       mode: G.mode,
       day: G.phase === 'dayend' ? G.day + 1 : G.day,
       cash: G.cash,
       target: G.target,
       market: G.market,
       warehouseLevel: G.warehouseLevel,
-      tools: G.tools,
+      toolLevels: G.toolLevels,
       venueId: G.venueId,
       stats: G.stats,
       dayRolled: G.phase === 'dayend',
       dayStarted: G.phase === 'inspect' || G.phase === 'auction' || G.phase === 'unbox' || G.phase === 'settle',
       freeEntry: !!G.freeEntry,
+      loan: G.loan,
       contracts: G.contracts,
       forecast: G.forecast,
       forecastResult: G.forecastResult,
       dayEvent: G.dayEvent,
-      license: G.license,
       wItems: G.wItems.map(serializeItem),
       stash: G.stash.map(serializeItem),
+      expertQueue: (G.expertQueue || []).map((q) => ({ item: serializeItem(q.item), remaining: q.remaining, startedDay: q.startedDay })),
+      expertDone: (G.expertDone || []).map((q) => ({ item: serializeItem(q.item), finishedDay: q.finishedDay })),
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (err) { /* 隐私模式 / 存储满：静默忽略 */ }
@@ -886,10 +1092,17 @@ function serializeItem(it) {
   return {
     uid: it.uid, defId: it.defId, name: it.name, shape: it.shape, tag: it.tag,
     value: it.value, x: it.x, y: it.y, rot: it.rot,
-    appraised: it.appraised, unappraised: it.unappraised, mult: it.mult,
+    appraised: it.appraised, unappraised: it.unappraised,
     kg: it.kg, isDanger: it.isDanger, isLock: it.isLock, isRare: it.isRare,
     appraisable: it.appraisable, series: it.series || null,
-    appraisalTier: it.appraisalTier || 'common',
+    rarity: it.rarity || 'common', quality: it.quality || 'normal',
+    isTrash: !!it.isTrash,
+    trashRevealed: !!it.trashRevealed,
+    decoyName: it.decoyName || null,
+    decoyTag: it.decoyTag || null,
+    origin: it.origin || null,
+    boxTag: it.boxTag || null,
+    lockRewards: (it.lockRewards || []).map(serializeItem),
   };
 }
 
@@ -898,7 +1111,7 @@ function readSave() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const d = JSON.parse(raw);
-    if (!d || (d.v !== 1 && d.v !== 2 && d.v !== 3) || !Array.isArray(d.wItems)) return null;
+    if (!d || (d.v !== 1 && d.v !== 2 && d.v !== 3 && d.v !== 4 && d.v !== 5 && d.v !== 6 && d.v !== 7) || !Array.isArray(d.wItems)) return null;
     return d;
   } catch (err) { return null; }
 }
@@ -910,30 +1123,57 @@ function clearSave() {
 function rehydrateItem(src) {
   if (!src || !SHAPES[src.shape]) return null;
   const cells = SHAPES[src.shape].length;
-  const val = Number(src.value);
-  return {
+  const oldMult = Number(src.mult) || 1;
+  let val = Number(src.value);
+  /* v1~v3 的未鉴定物品原本在鉴定时乘 mult；迁移时一次性落到 value，避免改版后价值缩水 */
+  if (!src.rarity && src.unappraised && oldMult > 0) val *= oldMult;
+  let rarity = RARITY_BY_ID[src.rarity] ? src.rarity : '';
+  if (!rarity) {
+    if (src.appraisalTier === 'expert') rarity = 'legendary';
+    else if (src.appraisalTier === 'hard') rarity = 'epic';
+    else if (src.isRare) rarity = 'rare';
+    else rarity = 'common';
+  }
+  const isTrash = !!src.isTrash;
+  const isLock = !!src.isLock;
+  const trashRevealed = !!src.trashRevealed;
+  const quality = isTrash ? 'trash' : (QUALITY_BY_ID[src.quality] ? src.quality : 'normal');
+  const it = {
     uid: 0,
     defId: src.defId,
     name: src.name || '未知物品',
     shape: src.shape,
-    tag: TAG_COLOR[src.tag] ? src.tag : '杂项',
+    tag: TAG_COLOR[src.tag] ? src.tag : (isTrash ? '垃圾' : '杂项'),
     cells,
-    value: Math.max(1, Number.isFinite(val) ? val : 1),
+    value: (src.isDanger || isTrash) ? 0 : Math.max(1, Number.isFinite(val) ? val : 1),
     x: Number(src.x) || 0,
     y: Number(src.y) || 0,
     rot: ((Number(src.rot) || 0) % 4 + 4) % 4,
     board: 'w',
-    appraised: !!src.appraised,
-    unappraised: !!src.unappraised,
-    mult: Number(src.mult) || 1,
+    appraised: isTrash ? false : !!src.appraised,
+    unappraised: isLock ? false : (isTrash ? !trashRevealed : !!src.unappraised),
     kg: Number(src.kg) || cells,
     isDanger: !!src.isDanger,
-    isLock: !!src.isLock,
-    isRare: !!src.isRare,
-    appraisable: !!src.appraisable,
-    series: src.series || (DEF_BY_ID[src.defId] ? DEF_BY_ID[src.defId].series : null) || null,
-    appraisalTier: src.appraisalTier || (DEF_BY_ID[src.defId] ? DEF_BY_ID[src.defId].appraisal : null) || 'common',
+    isLock,
+    isRare: isTrash ? false : RARITY_BY_ID[rarity].rank >= 2,
+    appraisable: isLock ? false : (isTrash ? !trashRevealed : !!src.appraisable),
+    series: isTrash ? null : (src.series || (DEF_BY_ID[src.defId] ? DEF_BY_ID[src.defId].series : null) || null),
+    rarity,
+    quality,
+    isTrash,
+    trashRevealed,
+    decoyName: src.decoyName || null,
+    decoyTag: src.decoyTag || null,
+    origin: src.origin || null,
+    boxTag: src.boxTag || null,
+    lockRewards: [],
   };
+  it.lockRewards = (Array.isArray(src.lockRewards) ? src.lockRewards : []).map((kid) => {
+    const k = rehydrateItem(kid);
+    if (k) k.board = null;
+    return k;
+  }).filter(Boolean);
+  return it;
 }
 
 function resumeGame() {
@@ -944,16 +1184,30 @@ function resumeGame() {
   G.day = Math.max(1, Number(d.day) || 1);
   G.cash = Number.isFinite(Number(d.cash)) ? Number(d.cash) : CFG.startCash;
   G.target = Number(d.target) || MODES[G.mode].target;
-  G.market = (d.market && TAG_COLOR[d.market.up]) ? d.market : rollMarket();
+  G.market = (d.market && MARKET_TAGS.indexOf(d.market.up) >= 0 && MARKET_TAGS.indexOf(d.market.down) >= 0) ? d.market : rollMarket();
   G.freeEntry = !!d.freeEntry || (!!d.dayStarted && !d.dayRolled);
   G.warehouseLevel = clamp(Number(d.warehouseLevel) || 1, 1, 3);
-  G.tools = Object.assign({ flash: true, metal: false, thermal: false, scope: false }, d.tools || {});
+  G.toolLevels = normalizeToolLevels(d.toolLevels, d.tools);
   G.venueId = Number(d.venueId) || 1;
   if (d.stats) G.stats = Object.assign(G.stats, d.stats);
-  G.license = { level: 1, xp: 0 };
-  if (d.license && Number.isFinite(Number(d.license.xp))) {
-    G.license.xp = Math.max(0, Number(d.license.xp));
-    G.license.level = G.license.xp >= 10 ? 3 : G.license.xp >= 4 ? 2 : 1;
+  G.loan = null;
+  G.dayLoanPaid = 0;
+  if (d.loan && Number(d.loan.remaining) > 0) {
+    const L = d.loan;
+    const remaining = Number(L.remaining) || 0;
+    G.loan = {
+      id: L.id || 'loan',
+      name: L.name || '贷款',
+      principal: Number(L.principal) || remaining,
+      rate: Number(L.rate) || 0,
+      term: Number(L.term) || 1,
+      total: Number(L.total) || remaining,
+      daily: Number(L.daily) || Math.ceil(remaining),
+      remaining,
+      daysLeft: Number(L.daysLeft) || 1,
+      takenDay: Number(L.takenDay) || G.day,
+      dueDay: Number(L.dueDay) || G.day,
+    };
   }
   G.contracts = Array.isArray(d.contracts) ? d.contracts : rollContracts(venue());
   G.dayEvent = (d.dayEvent && d.dayEvent.id) ? d.dayEvent : rollDayEvent();
@@ -974,7 +1228,40 @@ function resumeGame() {
     const it = rehydrateItem(src);
     if (it) { it.board = 's'; it.x = 0; it.y = 0; G.stash.push(it); }
   });
-  const allLoaded = G.wItems.concat(G.stash);
+  G.expertQueue = [];
+  G.expertDone = [];
+  (d.expertQueue || []).forEach((q) => {
+    const it = rehydrateItem(q.item || q);
+    if (!it) return;
+    it.board = null;
+    it.x = 0; it.y = 0;
+    it.unappraised = true;
+    it.appraised = false;
+    G.expertQueue.push({ item: it, remaining: Math.min(clamp(Number(q.remaining) || 1, 1, 4), expertWait(it)), startedDay: Number(q.startedDay) || G.day });
+  });
+  (d.expertDone || []).forEach((q) => {
+    const it = rehydrateItem(q.item || q);
+    if (!it) return;
+    it.board = null;
+    it.x = 0; it.y = 0;
+    it.unappraised = false;
+    it.appraised = true;
+    G.expertDone.push({ item: it, finishedDay: Number(q.finishedDay) || G.day });
+  });
+  const morningDone = d.dayRolled ? advanceExpertDays() : [];
+  const allLoaded = (() => {
+    const out = [];
+    const add = (it) => {
+      if (!it) return;
+      out.push(it);
+      (it.lockRewards || []).forEach(add);
+    };
+    G.wItems.forEach(add);
+    G.stash.forEach(add);
+    G.expertQueue.forEach((q) => add(q.item));
+    G.expertDone.forEach((q) => add(q.item));
+    return out;
+  })();
   allLoaded.forEach((it, i) => { it.uid = i + 1; });
   const kept = [];
   G.wItems.forEach((it) => {
@@ -991,7 +1278,7 @@ function resumeGame() {
     }
   });
   G.wItems = kept;
-  G.uid = G.wItems.concat(G.stash).reduce((m, it) => Math.max(m, it.uid), 0) + 1;
+  G.uid = allLoaded.reduce((m, it) => Math.max(m, it.uid), 0) + 1;
   G.selectedUid = null;
   G.selectedTool = null;
   G.toolUsed = {};
@@ -1008,13 +1295,15 @@ function resumeGame() {
     render();
     return;
   }
+  ensureMorningContainers();
   render();
+  if (morningDone.length) openExpertSuccessModal(morningDone);
   toast('已读取存档：第 ' + G.day + ' 天 · 仓库 ' + G.wItems.length + ' 件');
 }
 
 function rollMarket() {
-  const up = pick(TAGS);
-  const down = pick(TAGS.filter((t) => t !== up));
+  const up = pick(MARKET_TAGS);
+  const down = pick(MARKET_TAGS.filter((t) => t !== up));
   return {
     up,
     upPct: rndi(30, 60),
@@ -1093,14 +1382,18 @@ function setBonusFor(it) {
 }
 
 function salePrice(it) {
+  if (!it || it.unappraised || it.isTrash || it.isLock) return 0;
   let mult = marketMult(it.tag);
-  const ev = G.dayEvent && G.dayEvent.mods;
-  if (it.unappraised && ev && ev.unappraised) mult += ev.unappraised;
   mult = clamp(mult, 0.1, 2.5);
   return Math.round(it.value * mult * (1 + setBonusFor(it)));
 }
 
+function priceKnown(it) {
+  return !!it && !it.unappraised;
+}
+
 function quickSellPrice(it) {
+  if (!it || it.unappraised || it.isTrash || it.isLock) return 0;
   return Math.round(it.value * CFG.quickSellRate);
 }
 
@@ -1139,7 +1432,7 @@ function rollContracts(v) {
 }
 function contractMatches(c, it) {
   return !!(c && it && c.status === 'open' && (it.board === 'w' || it.board === 'c') &&
-    !it.isDanger && it.tag === c.tag && it.cells >= c.minCells && it.value >= c.minValue);
+    !it.isDanger && !it.unappraised && it.tag === c.tag && it.cells >= c.minCells && it.value >= c.minValue);
 }
 function contractReward(c, it) {
   return Math.round(it.value * 1.2) + c.bonus;
@@ -1155,7 +1448,7 @@ function advanceMarketWithForecast() {
   if (prev && prev.hit) {
     G.market.up = prev.tag;
     G.market.upPct = prev.pct;
-    G.market.down = pick(TAGS.filter((t) => t !== prev.tag));
+    G.market.down = pick(MARKET_TAGS.filter((t) => t !== prev.tag));
     G.market.downPct = rndi(20, 30);
   }
   G.forecastResult = prev ? { tag: prev.tag, hit: G.market.up === prev.tag, pct: prev.pct } : null;
@@ -1204,6 +1497,26 @@ function venueOf(id, mode) {
 function venue() { return venueOf(G.venueId, G.mode); }
 function unlockFor(v) { return MODES[G.mode].unlocks[v.id - 1]; }
 function venueUnlocked(v) { return G.cash >= unlockFor(v); }
+
+function ensureMorningContainers() {
+  if (!G || G.phase !== 'morning') return;
+  const v = venue();
+  if (!Array.isArray(G.containers) || G.containers.length !== 3 || !G.containers[0] || G.containers[0].venueId !== v.id) {
+    G.containers = [genContainer(v), genContainer(v), genContainer(v)];
+    G.containers.forEach((c, i) => c.items.forEach((it) => { it.boxTag = G.day + ':' + i; }));
+  }
+}
+
+function containersPreviewHTML() {
+  ensureMorningContainers();
+  const list = G.containers || [];
+  return `<div class="stashbox">${list.map((c, i) => `
+    <div class="stashrow">
+      <b>#${i + 1}</b>
+      <span class="nm">${esc(c.originName || '未知来源')} · ${esc(c.waybill.port)}</span>
+      <span class="mini">${esc(c.waybill.mainTag)} · 起拍 ${fmtC(c.basePrice)}</span>
+    </div>`).join('')}</div>`;
+}
 function isUnlocked(x, y, lvl) {
   const L = lvl || G.warehouseLevel;
   if (L >= 3) return x >= 0 && x <= 11 && y >= 0 && y <= 11;
@@ -1343,48 +1656,106 @@ function stashAdd(item) {
 }
 
 /* ---------------- 物品生成 ---------------- */
-function rollMultiplier(tierKey) {
-  const tier = APPRAISAL_TIERS[tierKey] || APPRAISAL_TIERS.common;
-  const r = Math.random();
-  let m;
-  if (r < 0.28) m = rnd(0.35, 0.80);
-  else if (r < 0.75) m = rnd(0.95, 1.70);
-  else if (r < 0.94) m = rnd(1.80, 2.80);
-  else m = rnd(3.00, 4.50);
-  if (tierKey === 'expert') m *= 1.25;
-  return +clamp(m, tier.multMin, tier.multMax).toFixed(2);
+function rarityInfo(id) { return RARITY_BY_ID[id] || RARITY_BY_ID.common; }
+function qualityInfo(id) {
+  if (id === 'trash') return { id: 'trash', name: '垃圾', rank: 0, color: '#6f6a62', short: '垃', mul: 0 };
+  return QUALITY_BY_ID[id] || QUALITY_BY_ID.normal;
+}
+function qualityKnown(it) {
+  return !!it && !it.unappraised && !it.isTrash && !it.isLock;
 }
 
-function makeItem(defId, v) {
+function rollRarity(v, def, caps) {
+  const odds = RARITY_ODDS[v.id] || RARITY_ODDS[1];
+  const floor = rarityInfo(def.rarityFloor).rank;
+  const weights = odds.map((w, i) => {
+    const r = RARITIES[i];
+    if (r.rank < floor) return 0;
+    if (caps && Number(caps[r.id] || 0) >= RARITY_CAPS[r.id]) return 0;
+    return w;
+  });
+  if (!weights.some((w) => w > 0)) return null;
+  return wpick(RARITIES, weights);
+}
+
+function rollQuality(v) {
+  const weights = QUALITY_ODDS[v.id] || QUALITY_ODDS[1];
+  return wpick(QUALITIES, weights);
+}
+
+function makeItem(defId, v, opts) {
+  opts = opts || {};
   const def = DEF_BY_ID[defId];
+  if (!def) return null;
   const cells = SHAPES[def.shape].length;
-  const raw = def.danger ? 0 : def.density * cells * v.scale * rnd(0.86, 1.14);
-  const item = {
+  const rarity = def.danger ? RARITY_BY_ID.common : rollRarity(v, def, opts.caps);
+  if (!rarity) return null;
+  const isLock = !!def.lock;
+  const quality = (def.danger || isLock) ? QUALITY_BY_ID.broken : rollQuality(v);
+  const noise = rnd(1 - rarity.variance, 1 + rarity.variance);
+  const value = def.danger ? 0 : Math.max(1, Math.round(def.basePrice * v.scale * noise * rarity.priceMul * quality.mul));
+  const unappraised = !def.danger && !isLock;
+  return {
     uid: G.uid++,
     defId,
     name: def.name,
     shape: def.shape,
     tag: def.tag,
     cells,
-    value: Math.max(def.danger ? 0 : 1, Math.round(raw)),
+    value,
     x: 0, y: 0, rot: 0, board: null,
     appraised: false,
-    unappraised: false,
-    mult: 1,
+    unappraised,
     kg: def.kg * cells,
     isDanger: !!def.danger,
-    isLock: !!def.lock,
-    isRare: !!def.rare,
-    appraisable: !!def.appraisable,
+    isLock,
+    isRare: rarity.rank >= 2,
+    appraisable: !def.danger && !isLock,
     series: def.series || null,
-    appraisalTier: def.appraisal || 'common',
+    rarity: rarity.id,
+    quality: quality.id,
+    isTrash: false,
+    trashRevealed: false,
+    decoyName: null,
+    decoyTag: null,
+    lockRewards: [],
+    origin: def.origin || null,
+    boxTag: null,
     defIdRef: def.id,
   };
-  if (def.appraisable && !def.danger && Math.random() < 0.4) {
-    item.unappraised = true;
-    item.mult = rollMultiplier(item.appraisalTier);
-  }
-  return item;
+}
+
+function makeTrash(v, origin, small) {
+  const smallDecoys = (origin.trashDecoys || []).filter((d) => SHAPES[d.shape].length <= 1);
+  const decoy = pick(small && smallDecoys.length ? smallDecoys : origin.trashDecoys);
+  const cells = SHAPES[decoy.shape].length;
+  return {
+    uid: G.uid++,
+    defId: 'TRASH',
+    name: decoy.name,
+    shape: decoy.shape,
+    tag: decoy.tag,
+    cells,
+    value: 0,
+    x: 0, y: 0, rot: 0, board: null,
+    appraised: false,
+    unappraised: true,
+    kg: decoy.kg || cells,
+    isDanger: false,
+    isLock: false,
+    isRare: false,
+    appraisable: true,
+    series: null,
+    rarity: 'common',
+    quality: 'trash',
+    isTrash: true,
+    trashRevealed: false,
+    decoyName: decoy.name,
+    decoyTag: decoy.tag,
+    lockRewards: [],
+    origin: origin.id,
+    boxTag: null,
+  };
 }
 
 /* ---------------- 集装箱生成（FFD 反推 + 双约束） ---------------- */
@@ -1392,69 +1763,110 @@ function genContainer(v) {
   const w = v.w, h = v.h;
   const occ = new Array(w * h).fill(-1);
   const items = [];
-  const targetCells = Math.round(w * h * rnd(v.fill[0], v.fill[1]));
-  let filled = 0, big = 0, danger = 0, guard = 0;
+  const targetCells = Math.max(4, Math.round(w * h * rnd(v.fill[0], v.fill[1])));
+  const origin = pick(ORIGINS);
+  const counts = { common: 0, rare: 0, epic: 0, legendary: 0 };
+  let filled = 0, big = 0, danger = 0, guard = 0, lockCount = 0, trashCount = 0;
   const positions = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) positions.push([x, y]);
 
-  while (filled < targetCells && guard++ < 80) {
+  const place = (it) => {
+    const rots = shuffle([0, 1, 2, 3]);
+    const pos = shuffle(positions);
+    for (const rot of rots) {
+      const [sw, sh] = shapeDims(it.shape, rot);
+      for (const [x, y] of pos) {
+        if (x + sw > w || y + sh > h) continue;
+        if (!canFit(occ, w, h, it.shape, rot, x, y)) continue;
+        it.x = x; it.y = y; it.rot = rot;
+        for (const [cx, cy] of shapeCells(it.shape, rot)) occ[(y + cy) * w + (x + cx)] = it.uid;
+        items.push(it);
+        filled += it.cells;
+        if (it.cells >= 5) big++;
+        if (it.isDanger) danger++;
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const addDef = (def) => {
+    const it = makeItem(def.id, v, { caps: counts });
+    if (!it) return null;
+    if (!place(it)) return null;
+    counts[it.rarity] = (counts[it.rarity] || 0) + 1;
+    return it;
+  };
+
+  /* 1) 保底锁箱：先占位，确保每箱至少一个 */
+  for (let i = 0; i < GUARANTEED_LOCKBOXES; i++) {
+    const lock = makeItem('I_107', v, { caps: counts });
+    if (lock && place(lock)) {
+      lockCount++;
+      counts[lock.rarity] = (counts[lock.rarity] || 0) + 1;
+    }
+  }
+
+  /* 2) 伪装垃圾：先放，确保不会因为空间被正常物品占满而消失 */
+  const area = w * h;
+  const trashTarget = rndi(TRASH_MIN, Math.min(TRASH_MAX, Math.max(TRASH_MIN, Math.ceil(area / 18))));
+  for (let i = 0; i < trashTarget; i++) {
+    const trash = makeTrash(v, origin);
+    if (!place(trash)) continue;
+    trashCount++;
+  }
+  /* 碎片化布局下 2×2 可能塞不进，重试直到至少 2 件垃圾 */
+  let trashRetry = 0;
+  while (trashCount < TRASH_MIN && trashRetry++ < 24) {
+    const trash = makeTrash(v, origin, true);
+    if (place(trash)) trashCount++;
+  }
+
+  /* 3) 至少一件来源主题物品 */
+  const themeDefs = origin.itemIds.map((id) => DEF_BY_ID[id]).filter(Boolean);
+  for (const def of shuffle(themeDefs)) {
+    if (addDef(def)) break;
+  }
+
+  /* 4) 主要填充：主题物品权重更高，受稀有度上限约束 */
+  const pool = ITEMS.filter((d) => !d.lock && (!d.origin || d.origin === origin.id));
+  while (filled < targetCells && guard++ < 100) {
     const remain = targetCells - filled;
-    const cands = ITEMS.filter((d) => {
+    const cands = pool.filter((d) => {
       const c = SHAPES[d.shape].length;
       if (c > remain) return false;
       if (d.danger && danger >= 1) return false;
       if (c >= 5 && big >= 2) return false;
-      if (d.rare && Math.random() > 0.18) return false;
       return true;
     });
     if (!cands.length) break;
-    const def = pick(cands);
-    const area = SHAPES[def.shape].length;
-    const it = makeItem(def.id, v);
-    let placed = false;
-    const rots = shuffle([0, 1, 2, 3]);
-    const pos = shuffle(positions);
-    for (const rot of rots) {
-      const [sw, sh] = shapeDims(def.shape, rot);
-      for (const [x, y] of pos) {
-        if (x + sw > w || y + sh > h) continue;
-        if (!canFit(occ, w, h, def.shape, rot, x, y)) continue;
-        it.x = x; it.y = y; it.rot = rot;
-        for (const [cx, cy] of shapeCells(def.shape, rot)) occ[(y + cy) * w + (x + cx)] = it.uid;
-        items.push(it);
-        filled += area;
-        if (area >= 5) big++;
-        if (def.danger) danger++;
-        placed = true;
-        break;
-      }
-      if (placed) break;
-    }
+    const def = wpick(cands, cands.map((d) => (d.dropWeight || 10) * (d.origin === origin.id ? 1.8 : 1)));
+    addDef(def);
   }
 
-  /* 兜底：用 1×1 小件把碎洞补到目标填充率 */
-  const fillers = ITEMS.filter((d) => SHAPES[d.shape].length === 1 && !d.danger);
+  /* 5) 1×1 补洞，仍然遵守稀有度上限 */
+  const fillers = pool.filter((d) => d.shape === '1x1' && !d.danger);
   let tries = 0;
   while (filled < targetCells && tries++ < 220) {
     const free = [];
     for (let i = 0; i < w * h; i++) if (occ[i] < 0) free.push(i);
     if (!free.length) break;
-    const idx = pick(free);
     const def = pick(fillers);
-    const it = makeItem(def.id, v);
+    const it = makeItem(def.id, v, { caps: counts });
+    if (!it) continue;
+    const idx = pick(free);
     it.x = idx % w; it.y = Math.floor(idx / w); it.rot = 0;
     occ[idx] = it.uid;
     items.push(it);
     filled++;
+    counts[it.rarity] = (counts[it.rarity] || 0) + 1;
   }
 
-  /* 保证有货可卖 */
-  if (!items.some((i) => i.value > 0)) {
-    const def = pick(fillers);
-    const it = makeItem(def.id, v);
-    it.x = 0; it.y = 0; it.rot = 0;
-    occ[0] = it.uid;
-    items.push(it);
+  /* 6) 至少一件非垃圾、非危险的有价值物 */
+  if (!items.some((it) => !it.isTrash && !it.isDanger && it.value > 0)) {
+    const def = DEF_BY_ID.I_101;
+    const it = makeItem(def.id, v, { caps: counts });
+    if (it && place(it)) counts[it.rarity] = (counts[it.rarity] || 0) + 1;
   }
 
   const raw = items.reduce((s, it) => s + it.value, 0);
@@ -1462,13 +1874,15 @@ function genContainer(v) {
   let base = roundNice(raw / tier.margin);
   base = Math.round(clamp(base, v.baseMin, v.baseMax));
 
-  /* 运单：真实重量 + 主导货源 */
   const weight = items.reduce((s, it) => s + it.kg, 0);
   const tagValue = {};
   items.forEach((it) => { if (it.value > 0) tagValue[it.tag] = (tagValue[it.tag] || 0) + it.value; });
-  const mainTag = Object.keys(tagValue).sort((a, b) => tagValue[b] - tagValue[a])[0] || '杂项';
+  const firstThemeDef = DEF_BY_ID[origin.itemIds[0]] || null;
+  const mainTag = Object.keys(tagValue).sort((a, b) => tagValue[b] - tagValue[a])[0] || (firstThemeDef ? firstThemeDef.tag : '杂项');
   const waybill = {
-    port: PORTS[mainTag] || PORTS['杂项'],
+    origin: origin.id,
+    originName: origin.name,
+    port: origin.port,
     mainTag,
     weightLo: Math.max(1, Math.round(weight * 0.90)),
     weightHi: Math.max(2, Math.round(weight * 1.10)),
@@ -1477,7 +1891,6 @@ function genContainer(v) {
 
   const revealed = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) revealed[y * w + 0] = 1;
-
   items.forEach((it) => { it.board = 'c'; });
 
   return {
@@ -1485,12 +1898,18 @@ function genContainer(v) {
     basePrice: base,
     raw,
     tier,
+    originId: origin.id,
+    originName: origin.name,
     waybill,
     cleanup: v.cleanup,
     venueId: v.id,
+    rarityCounts: counts,
+    lockCount,
+    trashCount,
+    finalPrice: 0,
+    guaranteedValue: 0,
   };
 }
-
 /* ---------------- 每日 / 每箱流程 ---------------- */
 function makeAIs(v) {
   const mid = (v.baseMin + v.baseMax) / 2;
@@ -1530,7 +1949,8 @@ function beginDay(force) {
   } else {
     spend(v.entry, v.name + ' 入场费');
   }
-  G.containers = [genContainer(v), genContainer(v), genContainer(v)];
+  ensureMorningContainers();
+  G.containers = G.containers && G.containers.length === 3 ? G.containers : [genContainer(v), genContainer(v), genContainer(v)];
   G.ai = makeAIs(v);
   G.boxIndex = 0;
   G.dayWins = 0;
@@ -1652,6 +2072,58 @@ function auctionTick() {
   if (A.time <= 0) settleAuction();
 }
 
+function generateLockRewards(c) {
+  const lock = c && c.items ? c.items.find((it) => it.isLock) : null;
+  if (!lock) return [];
+  if (lock.lockRewards && lock.lockRewards.length) return lock.lockRewards;
+  const v = venue();
+  const rewards = [];
+  const count = rndi(1, 2);
+  for (let i = 0; i < count; i++) {
+    let kid = makeItem(pick(TREASURE_IDS), v, { caps: c.rarityCounts || null });
+    if (!kid) kid = makeItem('I_101', v, { caps: c.rarityCounts || null });
+    if (!kid) continue;
+    kid.board = null;
+    /* 嵌套箱内容同样计入单箱稀有度上限 */
+    c.rarityCounts = c.rarityCounts || {};
+    c.rarityCounts[kid.rarity] = (c.rarityCounts[kid.rarity] || 0) + 1;
+    rewards.push(kid);
+  }
+  lock.lockRewards = rewards;
+  return rewards;
+}
+
+function finalizeWonContainer(c, winningPrice) {
+  if (!c) return;
+  const lock = c.items ? c.items.find((it) => it.isLock) : null;
+  if (lock) generateLockRewards(c);
+  const rewards = lock ? (lock.lockRewards || []) : [];
+  const boxTag = G.day + ':' + G.boxIndex;
+  (c.items || []).forEach((it) => { it.boxTag = boxTag; });
+  rewards.forEach((it) => { it.boxTag = boxTag; });
+  const pool = (c.items || []).filter((it) => !it.isTrash && !it.isDanger).concat(rewards);
+  const minValue = Math.round(Number(winningPrice) * CONTAINER_MIN_VALUE_RATE);
+  let total = pool.reduce((s, it) => s + Math.max(0, Number(it.value) || 0), 0);
+  if (total < minValue) {
+    if (total <= 0) {
+      if (pool.length) pool[0].value = Math.max(1, minValue);
+    } else {
+      pool.forEach((it) => {
+        it.value = Math.max(1, Math.round(Number(it.value) * minValue / total));
+      });
+    }
+    total = pool.reduce((s, it) => s + Math.max(0, Number(it.value) || 0), 0);
+    const diff = minValue - total;
+    if (diff !== 0 && pool.length) {
+      const target = pool.reduce((a, b) => (a.value >= b.value ? a : b), pool[0]);
+      target.value = Math.max(1, target.value + diff);
+    }
+  }
+  c.finalPrice = Number(winningPrice) || 0;
+  c.guaranteedValue = pool.reduce((s, it) => s + Math.max(0, Number(it.value) || 0), 0);
+  c.rawFinal = c.guaranteedValue;
+}
+
 function settleAuction() {
   const A = G.auction;
   if (!A || !A.active) return;
@@ -1670,6 +2142,7 @@ function settleAuction() {
     spend(A.price, '拍下第 ' + (G.boxIndex + 1) + ' 箱');
     G.stats.boxesWon++;
     G.dayWins++;
+    finalizeWonContainer(G.container, A.price);
     startUnbox();
     return;
   }
@@ -1691,9 +2164,32 @@ function afterAuctionAction() {
   startBox();
 }
 
+function revealTrashItem(it) {
+  if (!it || !it.isTrash) return;
+  it.trashRevealed = true;
+  it.unappraised = false;
+  it.appraised = false;
+  it.appraisable = false;
+  it.value = 0;
+  it.tag = '垃圾';
+  it.quality = 'trash';
+  it.name = '废料 · ' + (it.decoyName || it.name);
+  it.series = null;
+  it.isRare = false;
+}
+function revealAllTrash(c) {
+  if (!c || !c.items) return;
+  c.items.forEach((it) => { if (it.isTrash) revealTrashItem(it); });
+}
+
 function startUnbox() {
   const c = G.container;
   c.revealed.fill(1);
+  const boxTag = G.day + ':' + G.boxIndex;
+  c.items.forEach((it) => { it.boxTag = boxTag; });
+  const lock = c.items.find((it) => it.isLock);
+  if (lock && lock.lockRewards) lock.lockRewards.forEach((it) => { it.boxTag = boxTag; });
+  revealAllTrash(c);
   const dangers = c.items.filter((it) => it.isDanger);
   const cleanupMod = (G.dayEvent && G.dayEvent.mods && G.dayEvent.mods.cleanup) || 1;
   let fee = 0;
@@ -1705,9 +2201,13 @@ function startUnbox() {
   G.unboxInfo = { dangers: dangers.length, fee, cleanupMod };
   G.phase = 'unbox';
   render();
-  setTimeout(() => {
-    if (G.phase === 'unbox' && !G.modal) { G.phase = 'settle'; render(); }
-  }, 2100);
+  const settleWhenFree = () => {
+    if (G.phase !== 'unbox') return;
+    if (G.modal) { setTimeout(settleWhenFree, 300); return; }
+    G.phase = 'settle';
+    render();
+  };
+  setTimeout(settleWhenFree, 2100);
 }
 
 function nextBox() {
@@ -1726,6 +2226,8 @@ function nextBox() {
 
 function dayEnd() {
   G.phase = 'dayend';
+  G.dayLoanPaid = 0;
+  payDailyLoan();
   let rent = 0;
   if (G.day % CFG.rentEvery === 0) rent = venue().rent;
   if (rent > 0) spend(rent, '第 ' + G.day + ' 天周期租金');
@@ -1735,7 +2237,8 @@ function dayEnd() {
 }
 
 function finishDay(rent) {
-  if (G.cash >= G.target) { G.phase = 'victory'; clearSave(); render(); return; }
+  const debt = G.loan ? G.loan.remaining : 0;
+  if (G.cash - debt >= G.target) { G.phase = 'victory'; clearSave(); render(); return; }
   openModal(dayReportHTML(rent), [
     { label: '进入第 ' + (G.day + 1) + ' 天', act: 'next-day', cls: 'gold' },
   ], true);
@@ -1750,6 +2253,7 @@ function dayReportHTML(rent) {
   const evName = G.dayEvent ? G.dayEvent.name : '—';
   const fr = G.forecastResult;
   const activeSets = Object.values(seriesStates()).filter((s) => s.active).length;
+  const hasUnknownWarehouse = G.wItems.some((it) => it.unappraised);
   return `
     <h3>第 ${G.day} 天 · 日结报表</h3>
     <p class="mini">${v.name} · 已拍 ${G.stats.boxesWon} 箱 · 仓库 Lv.${G.warehouseLevel}</p>
@@ -1759,12 +2263,14 @@ function dayReportHTML(rent) {
       <div class="mrow"><span>${rent > 0 ? '已扣 7 天周期租金' : '本日无周期租金'}</span><b class="${rent > 0 ? 'neg' : ''}">${rent > 0 ? '-' + fmtC(rent) : '—'}</b></div>
       <div class="mrow"><span>今日净收益</span><b class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmtC(net)}</b></div>
       <div class="mrow"><span>现金余额</span><b>${fmtC(G.cash)}</b></div>
-      <div class="mrow"><span>仓库囤货（按今日行情估值）</span><b>${fmtC(wVal)} · ${G.wItems.length} 件</b></div>
+      <div class="mrow"><span>仓库囤货（按今日行情估值）</span><b>${hasUnknownWarehouse ? '含未鉴定 · ' + G.wItems.length + ' 件' : fmtC(wVal) + ' · ' + G.wItems.length + ' 件'}</b></div>
       <div class="mrow"><span>今日委托</span><b>完成 ${cDone} / 未完成 ${cOpen}</b></div>
       <div class="mrow"><span>连通套装</span><b>${activeSets} 组</b></div>
       <div class="mrow"><span>当日事件</span><b>${evName}</b></div>
       <div class="mrow"><span>昨日预告</span><b>${fr ? fr.tag + (fr.hit ? ' 命中' : ' 落空') : '—'}</b></div>
-      <div class="mrow"><span>鉴定执照</span><b>Lv.${licenseInfo().level} · 成功 ${G.license.xp} 次</b></div>
+      <div class="mrow"><span>工具等级</span><b>鉴定 Lv.${toolLevel('appraise')} / 修复 Lv.${toolLevel('repair')}</b></div>
+      <div class="mrow"><span>专家鉴定</span><b>在鉴 ${(G.expertQueue || []).length} / 待领取 ${(G.expertDone || []).length}</b></div>
+      <div class="mrow"><span>贷款</span><b>${G.loan ? '剩余 ' + fmtC(G.loan.remaining) + ' · 日供 ' + fmtC(G.loan.daily) : (G.dayLoanPaid > 0 ? '今日已还 ' + fmtC(G.dayLoanPaid) + ' · 已结清' : '无')}</b></div>
       <div class="mrow"><span>通关目标</span><b>${fmtC(G.target)}（${(clamp(G.cash / G.target, 0, 1) * 100).toFixed(1)}%）</b></div>
     </div>
   `;
@@ -1779,12 +2285,15 @@ function nextDay() {
   G.daySpend = 0;
   G.dayWins = 0;
   G.rentPaid = 0;
+  G.dayLoanPaid = 0;
   G.containers = [];
   G.container = null;
   G.auction = null;
   G.selectedUid = null;
   G.selectedTool = null;
   G.phase = 'morning';
+  ensureMorningContainers();
+  const morningDone = advanceExpertDays();
   /* 软锁保护：连最低场次入场费都付不起，且仓库没有可卖的货 → 直接结算破产 */
   const minEntry = venueOf(1, G.mode).entry;
   if (G.cash < minEntry && G.wItems.length === 0) {
@@ -1794,9 +2303,9 @@ function nextDay() {
     return;
   }
   render();
+  if (morningDone.length) openExpertSuccessModal(morningDone);
   toast('第 ' + G.day + ' 天 · 新行情已刷新');
 }
-
 function emergencyModal() {
   openModal(`
     <h3 class="warn">现金为负 · 紧急清仓</h3>
@@ -1806,13 +2315,13 @@ function emergencyModal() {
       <div class="mrow"><span>仓库可出手</span><b>${G.wItems.length} 件</b></div>
     </div>
   `, [
-    { label: '全部快卖（75%）', act: 'emergency-sell', cls: 'red' },
+    { label: '全部快卖', act: 'emergency-sell', cls: 'red' },
     { label: '宣告破产', act: 'declare-bankrupt', cls: 'ghost' },
   ], true);
 }
 
 function emergencySell() {
-  const items = G.wItems.slice();
+  const items = G.wItems.filter((it) => !it.isTrash && !it.unappraised && !it.isLock);
   let got = 0;
   items.forEach((it) => {
     const p = quickSellPrice(it);
@@ -1860,7 +2369,11 @@ function pushNote(s) {
 function sellFromWarehouse(it) {
   if (!it || it.board !== 'w') return;
   if (G.phase !== 'morning') { toast('只能在晨间筹备卖仓库囤货'); return; }
+  if (it.unappraised) { toast('未鉴定物品不能出售，先鉴定'); return; }
+  if (it.isLock) { toast('套娃箱只能开锁，不能出售'); return; }
+  if (it.isTrash) { toast('垃圾不能出售，请丢弃'); return; }
   const price = salePrice(it);
+  if (price <= 0) return;
   removeItem(it);
   if (G.selectedUid === it.uid) G.selectedUid = null;
   gain(price, '出售 ' + it.name);
@@ -1871,12 +2384,13 @@ function sellFromWarehouse(it) {
 
 function sellAllWarehouseConfirm() {
   if (G.phase !== 'morning') { toast('只能在晨间筹备出售仓库囤货'); return; }
-  if (!G.wItems.length) { toast('仓库是空的'); return; }
-  const sum = G.wItems.reduce((s, it) => s + salePrice(it), 0);
+  const sellable = G.wItems.filter((it) => !it.isTrash && !it.unappraised && !it.isLock);
+  if (!sellable.length) { toast(G.wItems.length ? '仓库没有已鉴定、可出售的物品；未鉴定请先鉴定' : '仓库是空的'); return; }
+  const sum = sellable.reduce((s, it) => s + salePrice(it), 0);
   openModal(`
     <h3>全部出售仓库货物？</h3>
-    <p>共 <b style="color:#f3e7ce">${G.wItems.length}</b> 件，按今日行情合计 <b style="color:#a9d18e">${fmtC(sum)}</b>。</p>
-    <p class="mini">出售后无法撤销；想囤货等行情就点取消。</p>
+    <p>共 <b style="color:#f3e7ce">${sellable.length}</b> 件，按今日行情合计 <b style="color:#a9d18e">${fmtC(sum)}</b>。</p>
+    <p class="mini">未鉴定、套娃箱和垃圾不会被出售，会留在仓库。</p>
   `, [
     { label: '取消', act: 'close-modal', cls: 'ghost' },
     { label: '确认出售', act: 'confirm-sell-all', cls: 'gold' },
@@ -1885,8 +2399,8 @@ function sellAllWarehouseConfirm() {
 
 function sellAllWarehouse() {
   if (G.phase !== 'morning') { toast('只能在晨间筹备出售仓库囤货'); return; }
-  if (!G.wItems.length) { toast('仓库是空的'); return; }
-  const items = G.wItems.slice();
+  const items = G.wItems.filter((it) => !it.isTrash && !it.unappraised && !it.isLock);
+  if (!items.length) { toast(G.wItems.length ? '仓库没有已鉴定、可出售的物品；未鉴定请先鉴定' : '仓库是空的'); return; }
   let sum = 0;
   /* 先按卖出前的完整套装状态定价，再逐件移除；否则第一件卖掉后套装立刻失效 */
   const priced = items.map((it) => ({ it, price: salePrice(it) }));
@@ -1900,7 +2414,11 @@ function sellAllWarehouse() {
 
 function quickSellItem(it) {
   if (!it) return 0;
+  if (it.unappraised) { toast('未鉴定物品不能出售，先鉴定'); return 0; }
+  if (it.isLock) { toast('套娃箱只能开锁，不能出售'); return 0; }
+  if (it.isTrash) { toast('垃圾不能出售，请使用丢弃'); return 0; }
   const price = quickSellPrice(it);
+  if (price <= 0) return 0;
   removeItem(it);
   if (G.selectedUid === it.uid) G.selectedUid = null;
   gain(price, '快卖 ' + it.name);
@@ -1910,8 +2428,8 @@ function quickSellItem(it) {
 
 function quickSellAllContainer() {
   if (!G.container) return;
-  const items = G.container.items.slice();
-  if (!items.length) { toast('集装箱已经空了'); return; }
+  const items = G.container.items.filter((it) => !it.isTrash && !it.unappraised && !it.isLock);
+  if (!items.length) { toast('集装箱里没有已鉴定、可快卖的物品'); return; }
   let sum = 0;
   items.forEach((it) => { sum += quickSellPrice(it); removeItem(it); });
   gain(sum, '集装箱剩余物品一键快卖');
@@ -1919,89 +2437,332 @@ function quickSellAllContainer() {
   render();
 }
 
-function licenseLevelFromXp(xp) {
-  let level = 1;
-  for (const t of LICENSE_TIERS) if (xp >= t.need) level = t.level;
-  return level;
+function appraiseLevelRequired(it) {
+  return rarityInfo(it.rarity).rank;
 }
-
-function licenseInfo() {
-  const xp = (G.license && G.license.xp) || 0;
-  const level = licenseLevelFromXp(xp);
-  const cur = LICENSE_TIERS.find((t) => t.level === level) || LICENSE_TIERS[0];
-  const next = LICENSE_TIERS.find((t) => t.level === level + 1) || null;
-  return {
-    level,
-    label: cur.label,
-    expertRate: cur.expertRate,
-    xp,
-    next,
-    nextNeed: next ? next.need : null,
-    pct: next ? clamp((xp - cur.need) / (next.need - cur.need), 0, 1) : 1,
-  };
-}
-
-function appraiseTier(it) {
-  return APPRAISAL_TIERS[it.appraisalTier] || APPRAISAL_TIERS.common;
-}
-function appraiseTierName(it) {
-  return appraiseTier(it).name;
-}
-function appraiseChance(it) {
-  const tier = appraiseTier(it);
-  const level = licenseInfo().level;
-  return tier.success[level - 1] || 0;
-}
-function selfAppraiseFee(it) {
-  return Math.max(50, Math.round(it.value * appraiseTier(it).selfRate));
+function canSelfAppraise(it) {
+  return toolLevel('appraise') >= appraiseLevelRequired(it);
 }
 function expertAppraiseFee(it) {
-  return Math.max(150, Math.round(it.value * licenseInfo().expertRate));
+  const r = rarityInfo(it.rarity);
+  return Math.max(r.expertMin, Math.round(it.value * r.expertRate));
 }
-function gainLicense() {
-  const before = licenseInfo().level;
-  if (G.license.xp >= LICENSE_TIERS[LICENSE_TIERS.length - 1].need) return false;
-  G.license.xp += 1;
-  G.license.level = licenseLevelFromXp(G.license.xp);
-  return G.license.level > before;
+function expertWait(it) {
+  return rarityInfo(it.rarity).expertWait;
+}
+function sendToExpert(it) {
+  if (!it) return false;
+  if (it.isLock) { toast('套娃箱不需要鉴定，只能开锁'); return false; }
+  if (it.isTrash) {
+    revealTrashItem(it);
+    toast('专家看了一眼：这是垃圾，无需鉴定');
+    if (G.modal) openExpertModal(); else render();
+    return false;
+  }
+  if (!it.unappraised) { toast('这件已经鉴定过了'); return false; }
+  const fee = expertAppraiseFee(it);
+  if (G.cash < fee) { toast('现金不足支付专家鉴定费 ' + fmtC(fee)); return false; }
+  spend(fee, '专家鉴定 · ' + it.name);
+  removeItem(it);
+  it.board = null;
+  it.x = 0; it.y = 0;
+  G.expertQueue.push({
+    item: it,
+    remaining: expertWait(it),
+    startedDay: G.day,
+  });
+  G.stats.expertSent = (G.stats.expertSent || 0) + 1;
+  G.selectedUid = null;
+  toast('已送专家，等待 ' + expertWait(it) + ' 天');
+  openExpertModal();
+  return true;
+}
+function advanceExpertDays() {
+  if (!G.expertQueue || !G.expertQueue.length) return [];
+  const kept = [];
+  const completed = [];
+  G.expertQueue.forEach((q) => {
+    q.remaining -= 1;
+    if (q.remaining <= 0) {
+      q.item.unappraised = false;
+      q.item.appraised = true;
+      G.expertDone.push({ item: q.item, finishedDay: G.day });
+      G.stats.appraisals = (G.stats.appraisals || 0) + 1;
+      completed.push(q.item);
+    } else {
+      kept.push(q);
+    }
+  });
+  G.expertQueue = kept;
+  return completed;
+}
+function claimExpertItem(uid, successMode) {
+  const idx = (G.expertDone || []).findIndex((q) => q.item.uid === Number(uid));
+  if (idx < 0) return false;
+  const entry = G.expertDone[idx];
+  const it = entry.item;
+  const spot = findSpot(it, 'w');
+  if (spot) {
+    placeItem('w', it, spot.x, spot.y, spot.rot);
+  } else if (G.stash.length < EXPERT_STASH_LIMIT) {
+    stashAdd(it);
+  } else {
+    toast('仓库与暂存槽都满了，先腾空间再领取');
+    return false;
+  }
+  G.expertDone.splice(idx, 1);
+  G.stats.expertClaimed = (G.stats.expertClaimed || 0) + 1;
+  toast(it.name + ' 已领取');
+  if (successMode) {
+    G.expertSuccessUids = (G.expertSuccessUids || []).filter((id) => id !== it.uid);
+    const remaining = (G.expertSuccessUids || []).map((id) => {
+      const q = (G.expertDone || []).find((x) => x.item.uid === id);
+      return q ? q.item : null;
+    }).filter(Boolean);
+    if (remaining.length) openExpertSuccessModal(remaining);
+    else { G.modal = null; render(); }
+  } else if (G.modal) {
+    openExpertModal();
+  } else {
+    render();
+  }
+  return true;
+}
+function claimAllExpert() {
+  let n = 0;
+  while (G.expertDone && G.expertDone.length) {
+    const uid = G.expertDone[0].item.uid;
+    if (!claimExpertItem(uid)) break;
+    n++;
+  }
+  if (n > 0) toast('已领取 ' + n + ' 件专家鉴定物品');
+  if (G.modal) openExpertModal();
+  else render();
+}
+function claimAllExpertSuccess() {
+  const ids = (G.expertSuccessUids || []).slice();
+  let n = 0;
+  for (const id of ids) {
+    if (!claimExpertItem(id, true)) break;
+    n++;
+  }
+  if (n > 0) toast('已入库 ' + n + ' 件专家鉴定物品');
+}
+
+function expertDeskHTML() {
+  const queue = G.expertQueue || [];
+  const done = G.expertDone || [];
+  const qrows = queue.map((q) => {
+    const it = q.item;
+    const rar = rarityInfo(it.rarity);
+    const qq = qualityInfo(it.quality);
+    return `<div class="stashrow">
+      <i class="tagdot" style="background:${TAG_COLOR[it.tag]}"></i>
+      <span class="nm" style="color:${rar.color}">${esc(it.name)}</span>
+      <span class="mini">稀有度：${rar.name} · 品质：未知 · 还需 ${q.remaining} 天</span>
+    </div>`;
+  }).join('');
+  const drows = done.map((q) => {
+    const it = q.item;
+    const rar = rarityInfo(it.rarity);
+    const qq = qualityInfo(it.quality);
+    return `<div class="stashrow">
+      <i class="tagdot" style="background:${TAG_COLOR[it.tag]}"></i>
+      <span class="nm" style="color:${rar.color}">${esc(it.name)}</span>
+      <span class="mini">稀有度：${rar.name} · 品质：${qq.name}</span>
+      <b style="color:#e9dcc4">${fmtC(it.value)}</b>
+      <button class="btn sm" data-act="claim-expert" data-uid="${it.uid}">领取</button>
+    </div>`;
+  }).join('');
+  return `<h3>专家鉴定处</h3>
+    <p class="mini">在鉴 ${queue.length} 件 · 待领取 ${done.length} 件 · 每天推进 1 天</p>
+    <div class="ptitle">鉴定中</div>
+    ${queue.length ? `<div class="stashbox">${qrows}</div>` : '<p class="hint">暂无在鉴物品。工具等级不足时，可把未鉴定物品送专家。</p>'}
+    <div class="sep"></div>
+    <div class="ptitle">待领取</div>
+    ${done.length ? `<div class="stashbox">${drows}</div>` : '<p class="hint">暂无完成的鉴定。完成后会出现在这里，领取后进入仓库或暂存槽。</p>'}
+    ${done.length ? `<button class="btn gold wide" data-act="claim-all-expert" style="margin-top:8px">全部领取</button>` : ''}
+    <p class="mini">领取优先放入仓库；仓库放不下则进入临时暂存槽。在鉴物品不占仓库，但不能出售或交付委托，也不参与紧急清仓。</p>`;
+}
+function expertSuccessHTML(items) {
+  const rows = items.map((it) => {
+    const rar = rarityInfo(it.rarity);
+    const qq = qualityInfo(it.quality);
+    return `<div class="stashrow">
+      <i class="tagdot" style="background:${TAG_COLOR[it.tag]}"></i>
+      <span class="nm" style="color:${rar.color}">${esc(it.name)}</span>
+      <span class="mini">稀有度：${rar.name} · 品质：${qq.name}</span>
+      <b style="color:#e9dcc4">${fmtC(it.value)}</b>
+      <button class="btn sm" data-act="claim-expert-success" data-uid="${it.uid}">入库</button>
+    </div>`;
+  }).join('');
+  return `<h3>专家鉴定成功</h3>
+    <p>专家已完成鉴定，点击入库放到仓库；仓库放不下会自动进入临时暂存槽。</p>
+    <div class="stashbox">${rows}</div>
+    <button class="btn gold wide" data-act="claim-all-expert-success" style="margin-top:8px">全部入库</button>`;
+}
+function openExpertSuccessModal(items) {
+  const valid = (items || []).filter((it) => it && (G.expertDone || []).some((q) => q.item.uid === it.uid));
+  if (!valid.length) { G.modal = null; render(); return; }
+  G.expertSuccessUids = valid.map((it) => it.uid);
+  openModal(expertSuccessHTML(valid), [{ label: '关闭', act: 'close-modal', cls: 'gold' }]);
+}
+function openExpertModal() {
+  openModal(expertDeskHTML(), [{ label: '关闭', act: 'close-modal', cls: 'gold' }]);
+}
+function expertEntryHTML() {
+  const q = (G.expertQueue || []).length;
+  const d = (G.expertDone || []).length;
+  return `<button class="btn wide" data-act="expert-desk" style="margin-top:8px">专家鉴定处 · 在鉴 ${q} / 待领取 ${d}${d > 0 ? ' · 可领取' : ''}</button>`;
+}
+
+/* ---------------- 贷款 ---------------- */
+function loanHTML() {
+  if (G.loan) {
+    const L = G.loan;
+    return `<h3>贷款 · ${L.name}</h3>
+      <p class="mini">固定利息，按日等额偿还；每天日结自动扣款。提前还清需支付剩余应还总额。</p>
+      <div class="rows">
+        <div class="mrow"><span>本金</span><b>${fmtC(L.principal)}</b></div>
+        <div class="mrow"><span>固定利息</span><b>${fmtC(L.total - L.principal)}（${Math.round(L.rate * 100)}%）</b></div>
+        <div class="mrow"><span>总应还</span><b>${fmtC(L.total)}</b></div>
+        <div class="mrow"><span>剩余应还</span><b class="neg">${fmtC(L.remaining)}</b></div>
+        <div class="mrow"><span>每日偿还</span><b>${fmtC(L.daily)} × ${L.term} 天</b></div>
+        <div class="mrow"><span>剩余天数</span><b>${L.daysLeft} 天</b></div>
+      </div>
+      <button class="btn gold wide" data-act="repay-loan" ${G.cash < L.remaining ? 'disabled' : ''}>提前还清 ${fmtC(L.remaining)}</button>
+      <p class="mini">每天日结自动扣除日供；现金不足会进入紧急清仓。</p>`;
+  }
+  const cards = LOAN_OFFERS.map((base) => {
+    const o = loanOffer(base.id);
+    return `<div class="vcard">
+      <div class="vn">${o.name}</div>
+      <div class="vs"><span>本金 ${fmtC(o.principal)}</span><span>固定利息 ${Math.round(o.rate * 100)}%</span></div>
+      <div class="vs"><span>总应还 ${fmtC(o.total)}</span><span>日供 ${fmtC(o.daily)} × ${o.term} 天</span></div>
+      <button class="btn sm" style="margin-top:7px" data-act="borrow-loan" data-id="${o.id}">借款 ${fmtC(o.principal)}</button>
+    </div>`;
+  }).join('');
+  return `<h3>贷款</h3>
+    <p class="mini">固定利息，借一次只能有一笔；每天日结自动扣除日供，提前还清支付剩余总额。</p>
+    <div class="rows">${cards}</div>`;
+}
+function openLoanModal() {
+  if (G.phase !== 'morning') { toast('只能在晨间筹备时操作贷款'); return; }
+  openModal(loanHTML(), [{ label: '关闭', act: 'close-modal', cls: 'gold' }]);
+}
+function borrowLoan(id) {
+  if (G.phase !== 'morning') { toast('只能在晨间筹备时借款'); return; }
+  if (G.loan) { toast('当前已有一笔贷款，先还清再借'); return; }
+  const o = loanOffer(id);
+  if (!o) return;
+  G.cash += o.principal;
+  pushNote('+' + fmtC(o.principal) + ' · ' + o.name + ' 到账');
+  G.loan = {
+    id: o.id,
+    name: o.name,
+    principal: o.principal,
+    rate: o.rate,
+    term: o.term,
+    total: o.total,
+    daily: o.daily,
+    remaining: o.total,
+    daysLeft: o.term,
+    takenDay: G.day,
+    dueDay: G.day + o.term - 1,
+  };
+  G.stats.loansTaken = (G.stats.loansTaken || 0) + 1;
+  toast('贷款到账 ' + fmtC(o.principal) + '，每天日结偿还 ' + fmtC(o.daily));
+  openLoanModal();
+}
+function repayLoan() {
+  if (G.phase !== 'morning') { toast('只能在晨间筹备时还款'); return; }
+  if (!G.loan) return;
+  const pay = G.loan.remaining;
+  if (G.cash < pay) { toast('现金不足，提前还清需要 ' + fmtC(pay)); return; }
+  spend(pay, '提前还清贷款 · ' + G.loan.name);
+  G.stats.loanInterestPaid = (G.stats.loanInterestPaid || 0) + Math.max(0, G.loan.total - G.loan.principal);
+  G.loan = null;
+  toast('贷款已提前还清');
+  openLoanModal();
+}
+function payDailyLoan() {
+  if (!G.loan) return 0;
+  const pay = Math.min(G.loan.daily, G.loan.remaining);
+  spend(pay, '贷款日供 · ' + G.loan.name);
+  G.loan.remaining -= pay;
+  G.loan.daysLeft = Math.max(0, G.loan.daysLeft - 1);
+  G.dayLoanPaid = (G.dayLoanPaid || 0) + pay;
+  if (G.loan.remaining <= 0) {
+    const name = G.loan.name;
+    G.loan = null;
+    toast(name + ' 已还清');
+  }
+  return pay;
 }
 
 function doAppraise(it, mode) {
   mode = mode || 'self';
   if (!it) return;
-  if (!it.unappraised) { toast('这件已经鉴定过了'); return; }
-  const expert = mode === 'expert';
-  const tier = appraiseTier(it);
-  const fee = expert ? expertAppraiseFee(it) : selfAppraiseFee(it);
-  if (G.cash < fee) { toast('现金不足支付' + (expert ? '专家' : '') + '鉴定费 ' + fmtC(fee)); return; }
-  const chance = expert ? 1 : appraiseChance(it);
-  if (!expert && chance <= 0) { toast('这件需要找专家鉴定'); return; }
-  spend(fee, (expert ? '专家鉴定 · ' : '鉴定 · ') + it.name);
-  if (!expert && Math.random() > chance) {
+  if (it.isLock) { toast('套娃箱不需要鉴定，只能开锁'); return; }
+  if (it.isTrash) {
+    revealTrashItem(it);
+    if (G.selectedUid === it.uid) G.selectedUid = null;
     openModal(`
-      <h3>鉴定失败 · 看走眼</h3>
-      <p><b style="color:#f3e7ce">${esc(it.name)}</b> · ${tier.name} · 成功率 ${Math.round(chance * 100)}%</p>
-      <p>鉴定费 <b class="warn">-${fmtC(fee)}</b> 已支付，但这件货没看准，仍保持未鉴定状态。</p>
-      <p class="mini">可以再试一次，或按未鉴定状态直接出售；找专家必定成功，但费用更高。</p>
-    `, [{ label: '知道了', act: 'close-modal', cls: 'ghost' }]);
+      <h3>鉴定结果：废料</h3>
+      <p>这件货物只是<b>垃圾</b>，没有鉴定价值，也不需要消耗鉴定工具。</p>
+      <p class="mini">可以在搬运阶段丢弃，或直接在集装箱里丢弃。</p>
+    `, [{ label: '知道了', act: 'close-modal', cls: 'gold' }]);
     render();
     return;
   }
-  it.value = Math.max(1, Math.round(it.value * it.mult));
+  if (mode === 'expert') { sendToExpert(it); return; }
+  if (!it.unappraised) { toast('这件已经鉴定过了'); return; }
+  const rarity = rarityInfo(it.rarity);
+  const quality = qualityInfo(it.quality);
+  const need = appraiseLevelRequired(it);
+  if (toolLevel('appraise') < need) { toast('鉴定工具等级不足：需要 Lv.' + need); return; }
   it.unappraised = false;
   it.appraised = true;
-  let levelUp = false;
-  if (!expert) levelUp = gainLicense();
-  const label = expert ? '专家确认' : (it.mult >= 2.2 ? '捡漏！' : it.mult >= 1.4 ? '不错' : it.mult >= 1 ? '一般' : '看走眼');
-  const lic = licenseInfo();
+  G.stats.appraisals = (G.stats.appraisals || 0) + 1;
   openModal(`
-    <h3>鉴定结果 · ${label}</h3>
-    <p><b style="color:#f3e7ce">${esc(it.name)}</b> · ${it.tag} · ${tier.name}</p>
-    <div class="big">×${it.mult.toFixed(2)}</div>
-    <p>真实估值 <b style="color:#f3e7ce">${fmtC(it.value)}</b>，鉴定费 ${fmtC(fee)}。</p>
-    <p class="mini">${expert ? '专家鉴定必定成功，但不增加鉴定执照经验。' : `自己鉴定成功率 ${Math.round(chance * 100)}%；失败只扣费、不吞货。`}</p>
-    ${levelUp ? `<p class="warn">鉴定执照升级：Lv.${lic.level} ${lic.label}</p>` : ''}
+    <h3>鉴定完成 · 稀有度：${rarity.name} · 品质：${quality.name}</h3>
+    <p><b style="color:${rarity.color}">${esc(it.name)}</b> · ${it.tag} · ${it.cells} 格</p>
+    <div class="big">${fmtC(it.value)}</div>
+    <p>已可正常出售，也可交付委托。</p>
+    <p class="mini">自己鉴定使用鉴定工具箱 Lv.${toolLevel('appraise')}。</p>
   `, [{ label: '收好', act: 'close-modal', cls: 'gold' }]);
+  render();
+}
+
+function qualityNext(it) {
+  const idx = QUALITIES.findIndex((q) => q.id === it.quality);
+  return idx >= 0 && idx < QUALITIES.length - 1 ? QUALITIES[idx + 1] : null;
+}
+function repairLevelRequired(it) {
+  return qualityInfo(it.quality).rank;
+}
+function repairCost(it) {
+  return Math.max(100, Math.round(it.value * 0.12));
+}
+function canRepair(it) {
+  return !!it && !it.isDanger && it.quality !== 'perfect' && toolLevel('repair') >= repairLevelRequired(it);
+}
+function repairItem(it) {
+  if (!it) return;
+  if (it.isDanger || it.isTrash) { toast('垃圾 / 危险品无法修复'); return; }
+  if (!qualityKnown(it)) { toast('先鉴定才能知道品质并修复'); return; }
+  const next = qualityNext(it);
+  if (!next) { toast('这件已经是完美品质'); return; }
+  const need = repairLevelRequired(it);
+  if (toolLevel('repair') < need) { toast('修复工具等级不足：需要 Lv.' + need); return; }
+  const cost = repairCost(it);
+  if (G.cash < cost) { toast('现金不足支付修复费 ' + fmtC(cost)); return; }
+  const old = qualityInfo(it.quality);
+  spend(cost, '修复 · ' + it.name);
+  it.quality = next.id;
+  it.value = Math.max(1, Math.round(it.value * next.mul / old.mul));
+  G.stats.repairs = (G.stats.repairs || 0) + 1;
+  toast(it.name + ' 修复至 ' + next.name + (it.unappraised ? '（价格未鉴定）' : '，估值 ' + fmtC(it.value)));
   render();
 }
 
@@ -2015,14 +2776,25 @@ function openLockbox(it) {
   if (G.cash < fee) { toast('现金不足支付开锁费 ' + fmtC(fee)); return; }
   if (G.stash.length >= 6) { toast('暂存槽太满，先清理一下'); return; }
   spend(fee, '开锁 · ' + it.name);
-  const count = rndi(1, 2);
-  const v = venue();
-  const kids = [];
-  for (let i = 0; i < count; i++) {
-    const kid = makeItem(pick(TREASURE_IDS), v);
-    kid.value = Math.max(kid.value, Math.round(fee * rnd(0.9, 2.2)));
-    stashAdd(kid);
-    kids.push(kid);
+  let kids = [];
+  if (it.lockRewards && it.lockRewards.length) {
+    kids = it.lockRewards.slice();
+    kids.forEach((kid) => {
+      if (kid.board) removeItem(kid);
+      kid.board = null;
+      stashAdd(kid);
+    });
+    it.lockRewards = [];
+  } else {
+    const count = rndi(1, 2);
+    const v = venue();
+    for (let i = 0; i < count; i++) {
+      const kid = makeItem(pick(TREASURE_IDS), v);
+      kid.value = Math.max(kid.value, Math.round(fee * rnd(0.9, 2.2)));
+      kid.boxTag = it.boxTag || null;
+      stashAdd(kid);
+      kids.push(kid);
+    }
   }
   removeItem(it);
   if (G.selectedUid === it.uid) G.selectedUid = null;
@@ -2030,19 +2802,64 @@ function openLockbox(it) {
     <h3>套娃箱打开了</h3>
     <p>开锁费 ${fmtC(fee)}，箱子里有 <b style="color:#f3e7ce">${kids.length}</b> 件东西，已放进中部「临时暂存槽」。</p>
     <div class="rows">
-      ${kids.map((k) => `<div class="mrow"><span>${k.name} · ${k.tag}</span><b>${fmtC(k.value)}</b></div>`).join('')}
+      ${kids.map((k) => `<div class="mrow"><span>${k.name} · ${k.tag}</span><b>${k.unappraised ? '未鉴定' : fmtC(k.value)}</b></div>`).join('')}
     </div>
     <p class="mini">把它们拖进仓库、或直接在暂存槽里快卖。</p>
   `, [{ label: '查看暂存槽', act: 'close-modal', cls: 'gold' }]);
   render();
 }
 
+function storeItemToWarehouse(it, quiet) {
+  if (!it || it.isTrash || (it.board !== 'c' && it.board !== 's')) return false;
+  const spot = findSpot(it, 'w');
+  if (!spot) {
+    if (!quiet) toast('仓库放不下这件物品，先腾空间');
+    return false;
+  }
+  placeItem('w', it, spot.x, spot.y, spot.rot);
+  if (!quiet) {
+    toast(it.name + ' 已入库');
+    render();
+  }
+  return true;
+}
+
+function discardItem(it) {
+  if (!it || !it.isTrash) return false;
+  removeItem(it);
+  if (G.selectedUid === it.uid) G.selectedUid = null;
+  toast('已丢弃 ' + it.name);
+  render();
+  return true;
+}
+
+function discardAllTrash() {
+  if (G.phase !== 'settle') { toast('只能在搬运阶段丢弃垃圾'); return; }
+  const list = (G.container ? G.container.items : []).concat(G.stash).filter((it) => it.isTrash && it.trashRevealed);
+  if (!list.length) { toast('没有已识破的垃圾'); return; }
+  list.forEach((it) => removeItem(it));
+  G.selectedUid = null;
+  toast('已丢弃 ' + list.length + ' 件垃圾');
+  render();
+}
+
 function stashToWarehouse(it) {
   if (!it || it.board !== 's') return;
-  const spot = findSpot(it, 'w');
-  if (!spot) { toast('仓库塞不下了，先快卖腾空间'); return; }
-  placeItem('w', it, spot.x, spot.y, spot.rot);
-  toast(it.name + ' 已放入仓库');
+  storeItemToWarehouse(it);
+}
+
+function storeAllToWarehouse() {
+  if (G.phase !== 'settle') { toast('只能在搬运阶段一键入库'); return; }
+  const list = G.container.items.slice().concat(G.stash.slice()).filter((it) => !it.isTrash).sort((a, b) => b.cells - a.cells);
+  if (!list.length) { toast('没有可入库的物品'); return; }
+  let moved = 0;
+  let failed = 0;
+  list.forEach((it) => {
+    if (storeItemToWarehouse(it, true)) moved++;
+    else failed++;
+  });
+  if (moved) toast('已入库 ' + moved + ' 件');
+  if (failed) toast(failed + ' 件放不下，仍留在集装箱/暂存槽');
   render();
 }
 
@@ -2053,13 +2870,19 @@ function stashSell(it) {
   render();
 }
 
-function buyTool(id) {
+function upgradeTool(id) {
+  if (G.phase !== 'morning') { toast('只能在晨间升级工具'); return; }
   const t = TOOL_BY_ID[id];
-  if (!t || G.tools[id]) return;
-  if (G.cash < t.price) { toast('现金不足'); return; }
-  spend(t.price, '购买 ' + t.name);
-  G.tools[id] = true;
-  toast('已购入 ' + t.name + '（每箱限用 1 次）');
+  if (!t) return;
+  const lv = toolLevel(id);
+  if (lv >= 4) { toast('该工具已满级'); return; }
+  const target = lv + 1;
+  const cost = toolCost(id, target);
+  if (G.cash < cost) { toast('现金不足，需要 ' + fmtC(cost)); return; }
+  spend(cost, (lv === 0 ? '购买 ' : '升级 ') + t.name + ' Lv.' + target);
+  G.toolLevels[id] = target;
+  G.stats.toolUpgrades = (G.stats.toolUpgrades || 0) + 1;
+  toast(t.name + ' → Lv.' + target);
   render();
 }
 
@@ -2126,19 +2949,27 @@ function autoSort(force) {
 /* ---------------- 侦查工具 ---------------- */
 function selectTool(id) {
   if (G.phase !== 'inspect') return;
-  if (!G.tools[id]) { toast('还没买这个工具'); return; }
+  const t = TOOL_BY_ID[id];
+  if (!t || t.kind !== 'explore') return;
+  if (toolLevel(id) <= 0) { toast('还没购买这个工具'); return; }
   if (G.toolUsed[id]) { toast('本箱已经用过一次了'); return; }
-  if (id === 'thermal') { applyThermal(); return; }
   G.selectedTool = G.selectedTool === id ? null : id;
   render();
 }
 
 function scanCells(area, cx, cy) {
   const c = G.container;
-  const half = area === 2 ? 0 : 1;
+  if (area === 'full') {
+    const all = [];
+    for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) all.push([x, y]);
+    return all;
+  }
+  const areaN = Number(area) || 1;
+  const startX = cx - Math.floor((areaN - 1) / 2);
+  const startY = cy - Math.floor((areaN - 1) / 2);
   const out = [];
-  for (let y = cy - half; y < cy - half + area; y++) {
-    for (let x = cx - half; x < cx - half + area; x++) {
+  for (let y = startY; y < startY + areaN; y++) {
+    for (let x = startX; x < startX + areaN; x++) {
       if (x >= 0 && y >= 0 && x < c.w && y < c.h) out.push([x, y]);
     }
   }
@@ -2147,12 +2978,16 @@ function scanCells(area, cx, cy) {
 
 function applyTool(id, gx, gy) {
   const c = G.container;
-  if (!G.tools[id]) { toast('还没买这个工具'); return; }
+  const t = TOOL_BY_ID[id];
+  if (!t || t.kind !== 'explore') return;
+  if (toolLevel(id) <= 0) { toast('还没购买这个工具'); return; }
   if (G.toolUsed[id]) { toast('本箱已经用过一次了'); return; }
+  const eff = toolEffect(id);
+  const cells = scanCells(eff.area, gx, gy);
   if (id === 'flash') {
-    scanCells(2, gx, gy).forEach(([x, y]) => { c.revealed[y * c.w + x] = 1; });
+    cells.forEach(([x, y]) => { c.revealed[y * c.w + x] = 1; });
   } else if (id === 'metal') {
-    scanCells(3, gx, gy).forEach(([x, y]) => {
+    cells.forEach(([x, y]) => {
       const uid = c.occ[y * c.w + x];
       if (uid < 0) return;
       const it = c.items.find((i) => i.uid === uid);
@@ -2160,33 +2995,26 @@ function applyTool(id, gx, gy) {
     });
   } else if (id === 'scope') {
     const vals = c.items.filter((i) => i.value > 0).map((i) => i.value).sort((a, b) => b - a);
-    const hi = vals.length ? vals[Math.min(2, vals.length - 1)] : 0;
-    scanCells(3, gx, gy).forEach(([x, y]) => {
+    const topN = Math.max(1, eff.top || 1);
+    const threshold = vals.length ? vals[Math.min(topN - 1, vals.length - 1)] : 0;
+    cells.forEach(([x, y]) => {
       const uid = c.occ[y * c.w + x];
       if (uid < 0) return;
       const it = c.items.find((i) => i.uid === uid);
-      if (it && it.value >= hi) markCell(x, y, 'rare');
+      if (it && it.value >= threshold) markCell(x, y, 'rare');
+    });
+  } else if (id === 'thermal') {
+    cells.forEach(([x, y]) => {
+      const uid = c.occ[y * c.w + x];
+      if (uid < 0) return;
+      const it = c.items.find((i) => i.uid === uid);
+      if (it && it.isDanger) markCell(x, y, 'danger');
     });
   }
   G.toolUsed[id] = true;
   G.selectedTool = null;
   render();
-  toast(TOOL_BY_ID[id].name + ' 扫描完成');
-}
-
-function applyThermal() {
-  const c = G.container;
-  if (!G.tools.thermal) return;
-  if (G.toolUsed.thermal) { toast('本箱已经用过一次了'); return; }
-  c.items.forEach((it) => {
-    if (it.isDanger) {
-      for (const [cx, cy] of shapeCells(it.shape, it.rot)) markCell(it.x + cx, it.y + cy, 'danger');
-    }
-  });
-  G.toolUsed.thermal = true;
-  G.selectedTool = null;
-  render();
-  toast('热成像扫描完成：危险格已标红');
+  toast(t.name + ' 扫描完成');
 }
 
 function markCell(x, y, kind) {
@@ -2252,7 +3080,11 @@ function afterRender() {
 function hudHTML() {
   const v = venue();
   const m = MODES[G.mode];
-  const pct = clamp(G.cash / G.target, 0, 1);
+  const debt = G.loan ? G.loan.remaining : 0;
+  const pct = clamp((G.cash - debt) / G.target, 0, 1);
+  const eq = (G.expertQueue || []).length;
+  const ed = (G.expertDone || []).length;
+  const expertLabel = (eq || ed) ? `专家处 ${eq}/${ed}` : '专家处';
   return `<header class="hud">
     <div class="brand">集装箱大战<span>DEMO</span></div>
     <div class="stat"><span>DAY</span><b>${G.day}</b></div>
@@ -2261,7 +3093,9 @@ function hudHTML() {
       <div class="bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
     </div>
     <div class="stat"><span>仓库</span><b>Lv.${G.warehouseLevel} · ${G.wItems.length} 件 / ${unlockedCount()} 格</b></div>
+    ${G.loan ? `<div class="stat"><span>贷款剩余</span><b class="mono neg">${fmtC(G.loan.remaining)}</b></div>` : ''}
     <div class="hud-btns" style="margin-left:auto;display:flex;gap:6px">
+      <button class="btn ghost sm" data-act="expert-desk">${expertLabel}</button>
       <button class="btn ghost sm" data-act="help">规则 / 操作</button>
       <button class="btn ghost sm" data-act="restart">重开</button>
     </div>
@@ -2311,6 +3145,10 @@ function startHTML() {
       <div class="spec"><b>④ 行情倒卖</b>每日随机标签溢价 / 贬值，囤货等行情或当场快卖。</div>
       <div class="spec"><b>⑤ 周期压力</b>每 7 天收租金，仓库扩容与工具采购都要现金。</div>
       <div class="spec"><b>⑥ 经营目标</b>每日委托、套装陈列与明日行情预告，让囤货和排版都有明确目的。</div>
+      <div class="spec"><b>⑦ 稀有度与品质</b>普通/稀有/史诗/传说四档，损坏到完美五档品质；鉴定前只知稀有度，鉴定后才显示品质。</div>
+      <div class="spec"><b>⑧ 专家鉴定</b>低费用送专家，等待 1~3 天；早晨完成弹窗，在鉴数量不设上限。</div>
+      <div class="spec"><b>⑨ 贷款周转</b>晨间可借固定利息贷款，每天日结自动偿还；目标按扣除剩余负债后的净资产计算。</div>
+      <div class="spec"><b>⑩ 主题与保底</b>每个箱子有来源主题和至少一个套娃箱；成交后内容名义价值不低于成交价 80%。垃圾会伪装成普通货物，开箱后才识破。</div>
       <div class="spec"><b>操作</b>拖拽移动 · <b>R / 右键</b>旋转 · 点击看详情 · Esc 取消拖拽。</div>
     </div>
     <p class="mini" style="margin-top:22px">单文件 HTML / 无外部资源 / 浏览器本地存档 · 为验证玩法，不包含美术资源</p>
@@ -2371,20 +3209,25 @@ function morningHTML() {
       </div>
       <div style="text-align:center">${boardHTML('w', { cell: 34 })}</div>
       ${seriesSummaryHTML()}
+      ${expertEntryHTML()}
       ${detailHTML(sel)}
       <p class="hint">点击物品可查看 / 出售 / 鉴定；拖拽可整理位置（按 R 旋转）。</p>
     </section>
     <section class="panel">
-      <div class="ptitle">侦查工具</div>
+      <div class="ptitle">工具间</div>
       ${toolsHTML('morning')}
       <div class="sep"></div>
       <div class="ptitle">仓库扩建</div>
       ${upgradeHTML()}
       <div class="sep"></div>
-      <div class="ptitle">鉴定执照</div>
-      ${licenseHTML()}
+      <div class="ptitle">贷款</div>
+      <button class="btn wide" data-act="loan-desk">${G.loan ? '贷款中 · 剩余 ' + fmtC(G.loan.remaining) : '申请贷款 / 查看额度'}</button>
+      <p class="hint">固定利息，每天日结自动偿还；只能晨间借款或提前还清。</p>
     </section>
     <section class="panel">
+      <div class="ptitle">今日可竞拍集装箱 <span class="dim">3 箱 · 起拍价公开</span></div>
+      ${containersPreviewHTML()}
+      <div class="sep"></div>
       <div class="ptitle">今日拍卖场次</div>
       <button class="btn gold block" data-act="begin-day" style="margin:0 0 8px" ${G.cash < v.entry ? 'disabled' : ''}>
         支付入场费 ${fmtC(v.entry)} · 开始今日拍卖
@@ -2394,8 +3237,8 @@ function morningHTML() {
       <div class="sep"></div>
       <div class="ptitle">今日提示</div>
       <p class="hint">· 现金 ${fmtC(G.cash)}，目标 ${fmtC(G.target)}。<br>
-      · 仓库放不下的货可以快卖，但只值 75%。<br>
-      · 未鉴定物品的倍率在鉴定时揭晓。</p>
+      · 仓库放不下的货可以快卖，按当前估值结算；未鉴定物品不能出售。<br>
+      · 先鉴定，再出售或交付委托。</p>
     </section>
   </div>`;
 }
@@ -2428,38 +3271,49 @@ function upgradeHTML() {
   </div>`;
 }
 
-function licenseHTML() {
-  const info = licenseInfo();
-  const hard = Math.round((APPRAISAL_TIERS.hard.success[info.level - 1] || 0) * 100);
-  const expertChance = info.level >= 3 ? 50 : 0;
-  return `<div class="licensebox">
-    <div class="lichead"><b>Lv.${info.level} ${info.label}</b><span class="mini">成功 ${info.xp} 次</span></div>
-    <div class="bar"><i style="width:${(info.pct * 100).toFixed(0)}%"></i></div>
-    <p class="hint">${info.next ? `再成功 ${info.nextNeed - info.xp} 次升 Lv.${info.next.level} ${info.next.label}` : '已达最高等级'} · 专家费 ${Math.round(info.expertRate * 100)}%</p>
-    <p class="mini">普通 100% · 疑难 ${hard}% · 孤品 ${expertChance ? expertChance + '%' : '需专家'}</p>
-  </div>`;
+function toolEffectText(t, lv) {
+  if (!lv) return '未拥有';
+  if (t.kind === 'appraise') {
+    const names = RARITIES.slice(0, lv).map((r) => r.name).join(' / ');
+    return '可鉴定：' + names;
+  }
+  if (t.kind === 'repair') {
+    return '可修复当前品质：' + QUALITIES.slice(0, lv).map((q) => q.name).join(' / ');
+  }
+  const eff = toolEffect(t.id);
+  if (t.id === 'scope') return '扫描 ' + eff.area + '×' + eff.area + '，标出价值前 ' + eff.top + ' 件';
+  return eff.area === 'full' ? '扫描全箱' : '扫描 ' + eff.area + '×' + eff.area;
 }
 
 function toolsHTML(phase) {
-  return '<div class="toollist">' + TOOLS.map((t) => {
-    const owned = !!G.tools[t.id];
+  const list = TOOLS.filter((t) => (phase === 'inspect' ? t.kind === 'explore' : true));
+  return '<div class="toollist">' + list.map((t) => {
+    const lv = toolLevel(t.id);
     const used = !!G.toolUsed[t.id];
     const sel = G.selectedTool === t.id;
     let right = '';
     let act = '';
-    if (!owned) {
-      right = phase === 'morning'
-        ? `<div class="right"><span class="mini">${fmtC(t.price)}</span><br><button class="btn sm" data-act="buy-tool" data-id="${t.id}" ${G.cash < t.price ? 'disabled' : ''}>购买</button></div>`
-        : `<div class="right"><span class="mini">未购买</span></div>`;
+    if (phase === 'morning') {
+      if (lv >= 4) {
+        right = '<div class="right">已满级<br><span class="mini">Lv.4/4</span></div>';
+      } else {
+        const target = lv + 1;
+        const cost = toolCost(t.id, target);
+        right = `<div class="right"><span class="mini">Lv.${lv}/4</span><br><button class="btn sm" data-act="upgrade-tool" data-id="${t.id}" ${G.cash < cost ? 'disabled' : ''}>${lv === 0 ? '购买' : '升级'} ${fmtC(cost)}</button></div>`;
+      }
     } else if (phase === 'inspect') {
-      right = `<div class="right">${used ? '本箱已用' : '点击选中'}<br><span class="mini">${t.area}</span></div>`;
-      if (!used) act = `data-act="select-tool" data-id="${t.id}"`;
+      if (lv <= 0) {
+        right = '<div class="right"><span class="mini">未购买</span></div>';
+      } else {
+        right = `<div class="right">${used ? '本箱已用' : '点击选中'}<br><span class="mini">Lv.${lv}</span></div>`;
+        if (!used) act = `data-act="select-tool" data-id="${t.id}"`;
+      }
     } else {
-      right = `<div class="right">已拥有<br><span class="mini">${t.area}</span></div>`;
+      right = `<div class="right">Lv.${lv}/4<br><span class="mini">${toolEffectText(t, lv)}</span></div>`;
     }
-    return `<div class="toolcard ${sel ? 'sel' : ''} ${used ? 'used' : ''}" ${act}>
+    return `<div class="toolcard ${sel ? 'sel' : ''} ${used ? 'used' : ''} ${lv <= 0 ? 'off' : ''}" ${act}>
       <div class="ico">${t.icon}</div>
-      <div><div class="nm">${t.name}</div><div class="ds">${t.desc}</div></div>
+      <div><div class="nm">${t.name} <span class="mini">Lv.${lv}/4</span></div><div class="ds">${toolEffectText(t, lv)}</div></div>
       ${right}
     </div>`;
   }).join('') + '</div>';
@@ -2477,18 +3331,19 @@ function revealedItems() {
 function intelHTML() {
   const list = revealedItems();
   if (!list.length) {
-    return '<p class="hint">还没有完全看穿的物品。用强光手电照亮整件物品的全部占格后，这里会显示名称与估价，帮你反向推算整箱。</p>';
+    return '<p class="hint">还没有完全看穿的物品。用强光手电照亮整件物品的全部占格后，这里会显示名称、标签与稀有度；品质仍需鉴定。</p>';
   }
-  const sum = list.reduce((s, it) => s + it.value, 0);
+  const allKnown = list.every((it) => !it.unappraised);
+  const sum = list.reduce((s, it) => s + (it.unappraised ? 0 : it.value), 0);
   return `<div class="stashbox">${list.map((it) => `
     <div class="stashrow">
       <i class="tagdot" style="background:${TAG_COLOR[it.tag]}"></i>
-      <span class="nm">${esc(it.name)}</span>
-      <span class="mini">${it.tag} · ${it.cells}格</span>
-      <b style="color:#e9dcc4">${fmtC(it.value)}</b>
+      <span class="nm" style="color:${rarityInfo(it.rarity).color}">${esc(it.name)}</span>
+      <span class="mini">${it.tag} · ${it.cells}格 · 稀有度：${rarityInfo(it.rarity).name} 品质：${qualityKnown(it) ? qualityInfo(it.quality).name : '未知'}</span>
+      <b style="color:#e9dcc4">${it.unappraised ? '未鉴定' : fmtC(it.value)}</b>
     </div>`).join('')}
     <div class="mrow" style="border-top:1px solid #2c2519;margin-top:4px;padding-top:5px">
-      <span>已看穿合计</span><b>${fmtC(sum)}</b>
+      <span>${allKnown ? '已看穿合计' : '已看穿（含未鉴定）'}</span><b>${allKnown ? fmtC(sum) : '——'}</b>
     </div>
   </div>`;
 }
@@ -2507,6 +3362,7 @@ function inspectHTML() {
       <div class="ptitle">破损货运单据</div>
       <div class="waybill">
         <div class="wbrow"><span>始发地</span><b>${wb.port}</b></div>
+        <div class="wbrow"><span>货源</span><b>${wb.originName || '未知'}</b></div>
         <div class="wbrow"><span>主导货源</span><b>${wb.mainTag}</b></div>
         <div class="wbrow"><span>总重量</span><b>${wb.weightLo} ~ ${wb.weightHi} kg</b></div>
         <div class="wbrow"><span>滞留天数</span><b>${wb.days} 天</b></div>
@@ -2519,7 +3375,7 @@ function inspectHTML() {
       <button class="btn wide" data-act="start-auction">提前结束侦查 → 竞拍</button>
       <div class="ptitle" style="margin-top:14px">侦查工具</div>
       ${toolsHTML('inspect')}
-      <p class="hint">选中工具后点击网格扫描。每箱每件工具限用 1 次；热成像选中即全箱扫描。</p>
+      <p class="hint">选中工具后点击网格扫描。每箱每件工具限用 1 次；工具等级越高范围越大，热成像 Lv.4 才覆盖全箱。</p>
       <div class="ptitle" style="margin-top:14px">已看穿情报</div>
       ${intelHTML()}
     </section>
@@ -2612,15 +3468,15 @@ function zonesHTML() {
   return `
   <div class="zone sell" data-zone="sell">
     <b>💰 快卖区</b>
-    <span>按当前估值 75% 立即脱手，腾空间用。</span>
+    <span>按当前估值 100% 立即脱手；未鉴定物品不能出售，需先鉴定。</span>
   </div>
   <div class="zone" data-zone="appraise">
     <b>🔍 鉴定台 · 自己鉴定</b>
-    <span>支付 10% 估值，按难度与执照成功率揭晓；失败只扣费、不吞货。</span>
+    <span>使用鉴定工具箱，工具等级必须 ≥ 物品稀有度；成功免费。</span>
   </div>
   <div class="zone expert" data-zone="expert">
     <b>🧑‍🔬 专家鉴定所</b>
-    <span>支付 25% 估值（执照升级后更低），必定鉴定成功，但不给执照经验。</span>
+    <span>低费用送专家，等待 1~3 天；完成后到「专家处」领取。</span>
   </div>
   <div class="zone" data-zone="lock">
     <b>🔓 开锁台</b>
@@ -2634,9 +3490,11 @@ function stashHTML() {
     <div class="stashrow">
       <i class="tagdot" style="background:${TAG_COLOR[it.tag]}"></i>
       <span class="nm" title="${esc(it.name)}">${esc(it.name)}</span>
-      <span class="mini">${fmtC(it.value)}</span>
-      <button class="btn sm" data-act="stash-put" data-uid="${it.uid}">入库</button>
-      <button class="btn sm" data-act="stash-sell" data-uid="${it.uid}">快卖</button>
+      <span class="mini">${it.isTrash ? '垃圾' : (it.unappraised ? '未鉴定' : fmtC(it.value))}</span>
+      ${it.isTrash
+        ? `<button class="btn red sm" data-act="discard-selected" data-uid="${it.uid}">丢弃</button>`
+        : `<button class="btn sm" data-act="stash-put" data-uid="${it.uid}">入库</button>
+           ${(!it.unappraised && !it.isLock) ? `<button class="btn sm" data-act="stash-sell" data-uid="${it.uid}">快卖</button>` : ''}`}
     </div>`).join('') + '</div>';
 }
 
@@ -2644,6 +3502,10 @@ function settleHTML() {
   const c = G.container;
   const sel = G.selectedUid ? findItemByRaw(G.selectedUid) : null;
   const cCount = c ? c.items.length : 0;
+  const boxTag = G.day + ':' + G.boxIndex;
+  const appraisedValue = (c ? c.items : []).concat(G.stash, G.wItems, (G.expertDone || []).map((q) => q.item))
+    .filter((it) => it.boxTag === boxTag && !it.isTrash && !it.isDanger && !it.isLock && !it.unappraised)
+    .reduce((s, it) => s + it.value, 0);
   return `
   <div class="phasehead">
     <h2>搬运与空间仓库管理</h2>
@@ -2654,12 +3516,18 @@ function settleHTML() {
     <section class="panel">
       <div class="ptitle">集装箱 <span class="dim">剩余 ${cCount} 件</span>
         <span class="spacer"></span>
+        <button class="btn sm" data-act="store-all" ${(cCount || G.stash.length) ? '' : 'disabled'}>一键入库</button>
         <button class="btn sm" data-act="quick-sell-all" ${cCount ? '' : 'disabled'}>一键快卖剩余</button>
+        ${([...(G.container ? G.container.items : []), ...G.stash].some((it) => it.isTrash && it.trashRevealed)) ? '<button class="btn sm" data-act="discard-all-trash">丢弃垃圾</button>' : ''}
       </div>
       <div style="text-align:center">${boardHTML('c', { fog: false, cell: 36 })}</div>
       ${detailHTML(sel)}
     </section>
     <section class="panel">
+      <div class="boxstats">
+        <span>最终竞拍价 <b>${fmtC((c && c.finalPrice) || 0)}</b></span>
+        <span>已鉴定总价值 <b class="pos" id="boxAppraisedValue">${fmtC(appraisedValue)}</b></span>
+      </div>
       <button class="btn gold wide" data-act="next-box" ${cCount || G.stash.length ? 'disabled' : ''}>${G.boxIndex >= 2 ? '今日结算 →' : '下一箱 →'}</button>
       <div class="sep"></div>
       <div class="ptitle">今日委托 <span class="dim">${(G.contracts || []).filter((c) => c.status === 'open').length} 个进行中</span></div>
@@ -2678,6 +3546,7 @@ function settleHTML() {
       </div>
       <div style="text-align:center">${boardHTML('w', { cell: 34 })}</div>
       ${seriesSummaryHTML()}
+      ${expertEntryHTML()}
       <p class="hint">绿色 = 可放；黄色 = 只重叠 1 件，可置换；红色 = 越界 / 未解锁 / 重叠多件。</p>
     </section>
   </div>`;
@@ -2691,6 +3560,7 @@ function endHTML(win) {
     <div class="sub">${win ? '你把集装箱生意做成了' : '资金链断裂，拍卖场不再赊账'}</div>
     <div class="grid2">
       <div class="eitem"><span>最终现金</span><b>${fmtC(G.cash)}</b></div>
+      ${G.loan ? `<div class="eitem"><span>贷款剩余</span><b class="neg">${fmtC(G.loan.remaining)}</b></div>` : ''}
       <div class="eitem"><span>经营天数</span><b>${days} 天</b></div>
       <div class="eitem"><span>拍下集装箱</span><b>${G.stats.boxesWon} 箱</b></div>
       <div class="eitem"><span>卖出物品</span><b>${G.stats.itemsSold} 件</b></div>
@@ -2715,17 +3585,24 @@ function helpHTML() {
     <p><b style="color:#e0b74a">日循环：</b>晨间筹备（卖货 / 买工具 / 扩仓库 / 选场次并付入场费）→ 侦查（12 秒，手电揭雾）→ 竞拍（3 名 AI，落槌 5 秒，加价重置 3 秒）→ 开箱（清危险品）→ 搬运（拖进仓库 / 快卖 / 鉴定 / 开锁）→ 日结（第 7 天收租金）。</p>
     <p><b style="color:#e0b74a">网格：</b>仓库固定 12×12，Lv.1 只开放中心 8×8，Lv.2 开放 10×10，Lv.3 全开。集装箱按场次 5×4 / 6×5 / 8×6 / 10×7。</p>
     <p><b style="color:#e0b74a">拖拽：</b>按住物品拖动；<b>R</b> 或鼠标右键旋转 90°；绿色可放，黄色只重叠 1 件可自动置换，红色放不下；<b>Esc</b> 取消并回到原位。</p>
-    <p><b style="color:#e0b74a">处置：</b>拖到「快卖区」按估价 75% 变现；拖到「鉴定台」自己鉴定（10% 费用，按难度和执照成功率揭晓真实倍率，失败只扣费、不吞货）；拖到「专家鉴定所」必定成功但费用 25% 起；拖到「开锁台」撬开套娃箱，产出进暂存槽。</p>
-    <p><b style="color:#e0b74a">鉴定难度：</b>普通物品自鉴 100%；疑难物品 Lv.1 时 55%，失败可再试；孤品在 Lv.1/2 只能找专家，Lv.3 可 50% 自鉴。专家永远可用，所以没有“等级不够就烂在手里”的死货。</p>
-    <p><b style="color:#e0b74a">鉴定执照：</b>只有自己鉴定成功才加经验（专家不加），4 次升 Lv.2、10 次升 Lv.3；升级会提高疑难/孤品成功率，并降低专家费用（25% → 23% → 20%）。这是鉴定专精，不是人物等级。</p>
+    <p><b style="color:#e0b74a">处置：</b>拖到「快卖区」按当前估值 100% 变现，但未鉴定物品不能出售，必须先鉴定。拖到「鉴定台」使用鉴定工具，工具等级必须 ≥ 物品稀有度。拖到「专家鉴定所」支付较低费用并等待 1~3 天，早晨完成会弹窗提示入库；在鉴物品不能出售、交付委托或参与紧急清仓。拖到「开锁台」撬开套娃箱，产出进暂存槽。</p>
+    <p><b style="color:#e0b74a">专家鉴定：</b>普通 5%（等 1 天）/ 稀有 8%（等 1 天）/ 史诗 12%（等 2 天）/ 传说 18%（等 3 天）。每天早晨推进 1 天，鉴定完成会弹窗提示入库；在鉴数量不设上限。完成后进入待领取区，领取优先放入仓库，仓库满则进暂存槽。</p>
+    <p><b style="color:#e0b74a">贷款：</b>晨间可借小额/扩张/豪赌三档贷款，固定利息、按日等额偿还；每天日结自动扣日供，现金不足会进入紧急清仓。只能同时持有一笔，可晨间提前还清。通关按「现金 − 剩余负债」计算，借钱本身不能直接达成目标。</p>
+    <p><b style="color:#e0b74a">稀有度：</b><span style="color:#f1f3f4">普通 ●</span> / <span style="color:#4f9ed8">稀有 ◆</span> / <span style="color:#a06bd6">史诗 ✦</span> / <span style="color:#e0b74a">传说 ♛</span>。越稀有基础价格倍率越高；场次越高级，高稀有度掉率越高，但传说每箱最多 1 件、史诗最多 3 件、稀有最多 5 件。</p>
+    <p><b style="color:#e0b74a">品质：</b>损坏（×0.35）/ 差（×0.6）/ 一般（×1）/ 优秀（×1.35）/ 完美（×1.8）。品质在鉴定前不可见，只能通过修复工具逐级提升，每次一级，不能跳级。</p>
+    <p><b style="color:#e0b74a">鉴定工具：</b>Lv.1 可鉴定普通，Lv.2 稀有，Lv.3 史诗，Lv.4 传说；所有非垃圾物品都需要鉴定，未鉴定时价格和品质隐藏。自己鉴定必定成功且免费。专家费用已下调为普通 5%、稀有 8%、史诗 12%、传说 18%，但需要等待对应天数，是等级不足时的兜底。</p>
+    <p><b style="color:#e0b74a">修复工具：</b>Lv.1 损坏→差，Lv.2 可修到普通，Lv.3 可修到优秀，Lv.4 可修到完美；高等级可以继续修低品质。修复费为当前估值 12%，每次只升一级。</p>
+    <p><b style="color:#e0b74a">工具升级：</b>手电 / 金属探测 / 热成像 / 内窥镜 / 鉴定 / 修复全部 1~4 级，升级费用逐级抬高，只能晨间升级。手电、鉴定、修复初始 Lv.1，其余探索工具需要先购买。</p>
     <p><b style="color:#e0b74a">行情：</b>每天一个标签 +30~60%，一个标签 -20~30%，卖货按行情结算；晨间还会显示明日预告（60% 可信）和当日事件。</p>
-    <p><b style="color:#e0b74a">委托：</b>每天 2 个收货委托，交付符合标签 / 占格 / 估值要求的物品，获得“交付物估值 × 1.2 + 奖金”。交付物可来自仓库或当前集装箱；未完成不罚款，只损失机会。</p>
+    <p><b style="color:#e0b74a">委托：</b>每天 2 个收货委托，交付符合标签 / 占格 / 估值要求的已鉴定物品，获得“交付物估值 × 1.2 + 奖金”。交付物可来自仓库或当前集装箱；未完成不罚款，只损失机会。</p>
     <p><b style="color:#e0b74a">套装：</b>部分物品属于系列（如海丝遗珍、冷战电波）。同系列全部成员都入库、且通过上下左右相邻连成一片时，所有成员售价 +20%~25%；拆开或卖出一件就失效。快卖、委托、紧急清仓不吃套装加成。</p>
-    <p><b style="color:#e0b74a">每日事件：</b>收藏家来访 / 港口罢工 / 海关严查 / 拍卖热 / 假货风波 / 行情平静，分别影响标签售价、危险品清理费、AI 出价或未鉴定物品售价。</p>
+    <p><b style="color:#e0b74a">主题与保底：</b>每箱有中国 / 阿根廷 / 德国 / 日本 / 意大利等来源，运单始发地与箱内主题货对应；每箱至少有一个套娃箱。玩家拍下后，内容（含套娃箱内容）的名义鉴定价值至少为成交价的 80%，即竞拍款最多亏 20%，但不含入场费、租金、清理费和开锁费。</p>
+    <p><b style="color:#e0b74a">垃圾：</b>每箱会混入多件垃圾，开箱前伪装成普通未鉴定货物，可能误导竞拍；开箱时自动识破，价值为 0，不需要鉴定，也不能出售或入库，只能丢弃。开箱前主动鉴定/送专家也能识破。</p>
+    <p><b style="color:#e0b74a">每日事件：</b>收藏家来访 / 港口罢工 / 海关严查 / 拍卖热 / 行情平静，分别影响标签售价、危险品清理费或 AI 出价。</p>
     <p><b style="color:#e0b74a">胜负：</b>现金 ≥ 通关目标即胜利；现金为负且清仓也补不上则破产。</p>
     <p><b style="color:#e0b74a">仓库与读档：</b>仓库外圈斜纹是未解锁杂物区，需晨间花 $30,000 / $280,000 扩容；1×1 小件会用前两个字做短标签。放入仓库的物品会写入浏览器本地存档，刷新后在开始界面点「继续上次」即可恢复（回到当天晨间，集装箱与竞拍进度不保存，入场费不会重复扣）。</p>
-    <p><b style="color:#e0b74a">数值说明：</b>演示模式压缩了场次价格与解锁门槛（初始 $8,000，目标 $500,000）；标准模式沿用策划案的场次价格 / 入场费 / 租金 / 解锁现金（初始 $5,000，目标 $10,000,000）。两种模式的物品价值密度、起拍价区间都集中在 <span class="mono">VENUES / STANDARD_TUNE / TIERS</span> 三张表里，可直接替换。</p>
-    <p class="mini">策划案原表里「单箱起拍 $500~$2,500」与「1×1 怀表 $2,200」直接相乘会形成极端暴利，因此 demo 把物品价值密度与场次价格重新对齐；机制（迷雾、竞拍、异形装填、行情、租金）未改动。</p>
+    <p><b style="color:#e0b74a">数值说明：</b>演示模式压缩了场次价格与解锁门槛（初始 $8,000，目标 $500,000）；标准模式沿用策划案的场次价格 / 入场费 / 租金 / 解锁现金（初始 $5,000，目标 $10,000,000）。物品基准价、稀有度倍率、品质倍率、掉落表集中在 <span class="mono">ITEMS / RARITIES / QUALITIES / RARITY_ODDS / QUALITY_ODDS</span>，可直接替换。</p>
+    <p class="mini">策划案原表里「单箱起拍 $500~$2,500」与「1×1 怀表 $2,200」直接相乘会形成极端暴利，因此 demo 把物品基准价与场次价格重新对齐；机制（迷雾、竞拍、异形装填、行情、租金）未改动。</p>
     <p class="mini">提示：箱门侧第 1 列默认可见，颜色对应标签；重量运单可以帮你判断是重货还是轻货。陷阱箱的起拍价往往高于真实价值，学会放弃。</p>`;
 }
 
@@ -2811,6 +3688,10 @@ function itemsHTML(board, cell, opts) {
     }
     if (!segs) continue;
     const full = board === 'w' ? true : (!opts.fog || vis === cells.length);
+    const rar = rarityInfo(it.rarity);
+    const q = qualityInfo(it.quality);
+    const qKnown = qualityKnown(it);
+    const qClass = qKnown ? 'q-' + q.id : 'q-unknown';
     let label = '';
     if (full && bw * cell >= 44 && bh * cell >= 28) {
       label = `<div class="item-label" style="left:${(bw * cell) / 2}px;top:${(bh * cell) / 2}px">${esc(it.name)}${it.unappraised ? ' ?' : ''}</div>`;
@@ -2818,66 +3699,111 @@ function itemsHTML(board, cell, opts) {
       /* 1×1 / 小件也要有可识别的短标签，否则放到仓库里像消失了一样 */
       label = `<div class="item-label tiny" style="left:${(bw * cell) / 2}px;top:${(bh * cell) / 2}px">${esc(it.name.slice(0, 2))}${it.unappraised ? '?' : ''}</div>`;
     }
-    out += `<div class="item ${G.selectedUid === it.uid ? 'sel' : ''}" style="left:${it.x * cell}px;top:${it.y * cell}px;width:${bw * cell}px;height:${bh * cell}px">${segs}${label}</div>`;
+    const qmark = full && qKnown && bw * cell >= 28 ? `<span class="qmark" style="color:${q.color};border-color:${q.color}66">${q.short}</span>` : '';
+    out += `<div class="item rar-${rar.id} ${qClass} ${G.selectedUid === it.uid ? 'sel' : ''}" data-uid="${it.uid}" style="left:${it.x * cell}px;top:${it.y * cell}px;width:${bw * cell}px;height:${bh * cell}px">
+      ${segs}
+      ${qmark}
+      ${label}
+    </div>`;
   }
   return out;
 }
 
 function appraiseActionsHTML(it) {
-  if (!it || !it.unappraised) return '';
-  const chance = appraiseChance(it);
-  const tier = appraiseTier(it);
-  const self = chance > 0
-    ? `<button class="btn sm" data-act="appraise-selected">自己鉴定 ${fmtC(selfAppraiseFee(it))} · ${Math.round(chance * 100)}%</button>`
-    : '<button class="btn sm" disabled>自己鉴定 · 需专家</button>';
-  const expert = tier.name !== '普通'
-    ? `<button class="btn gold sm" data-act="expert-appraise-selected">找专家 ${fmtC(expertAppraiseFee(it))}</button>`
-    : '';
+  if (!it || it.isLock || !it.unappraised) return '';
+  const need = appraiseLevelRequired(it);
+  const lv = toolLevel('appraise');
+  const self = lv >= need
+    ? `<button class="btn sm" data-act="appraise-selected">自己鉴定（工具 Lv.${lv}）</button>`
+    : `<button class="btn sm" disabled>鉴定需工具 Lv.${need}</button>`;
+  const expert = (() => {
+    const fee = expertAppraiseFee(it);
+    const label = `送专家 ${fmtC(fee)} · 等待 ${expertWait(it)} 天`;
+    return `<button class="btn gold sm" data-act="expert-appraise-selected" ${G.cash < fee ? 'disabled' : ''}>${label}</button>`;
+  })();
   return self + expert;
+}
+
+function repairActionsHTML(it) {
+  if (!it || it.isDanger || it.isTrash || !qualityKnown(it)) return '';
+  if (it.quality === 'perfect') return '';
+  if (G.phase !== 'morning' && G.phase !== 'settle') return '';
+  const next = qualityNext(it);
+  if (!next) return '';
+  const need = repairLevelRequired(it);
+  const cost = repairCost(it);
+  if (toolLevel('repair') < need) return `<button class="btn sm" disabled title="需要修复工具 Lv.${need}">修复</button>`;
+  return `<button class="btn sm" data-act="repair-selected" ${G.cash < cost ? 'disabled' : ''}>修复</button>`;
 }
 
 function detailHTML(it) {
   if (!it) return '<div class="detail empty">点击物品查看详情（拖拽可直接搬运）</div>';
+  const rar = rarityInfo(it.rarity);
+  const q = qualityInfo(it.quality);
+  const qKnown = qualityKnown(it);
   const badges = [];
+  badges.push(`<span class="badge" style="border-color:${rar.color}66;color:${rar.color};background:${rar.color}14">稀有度：${rar.symbol} ${rar.name}</span>`);
+  if (qKnown) badges.push(`<span class="badge" style="border-color:${q.color}66;color:${q.color};background:${q.color}14">品质：${q.name}</span>`);
+  else if (!it.trashRevealed && !it.isLock) badges.push('<span class="badge q">品质：未知</span>');
+  if (it.isLock) badges.push('<span class="badge l">套娃箱 · 无需鉴定</span>');
   if (it.unappraised) badges.push('<span class="badge q">未鉴定</span>');
-  if (it.unappraised && it.appraisalTier !== 'common') badges.push(`<span class="badge setoff">${appraiseTierName(it)}</span>`);
-  if (it.isLock) badges.push('<span class="badge l">套娃箱</span>');
   if (it.isDanger) badges.push('<span class="badge d">危险品</span>');
-  if (it.isRare) badges.push('<span class="badge r">稀有</span>');
+  if (it.trashRevealed) badges.push('<span class="badge d">垃圾</span>');
   if (it.series) {
     const st = seriesStates()[it.series];
     if (st) badges.push(`<span class="badge ${st.active ? 'seton' : 'setoff'}">${st.name} ${st.present}/${st.total}${st.active ? ' +' + Math.round(st.bonus * 100) + '%' : ''}</span>`);
   }
   const inContainer = it.board === 'c';
-  const showValue = !inContainer || G.phase === 'settle' || G.phase === 'unbox';
+  const known = priceKnown(it);
+  const showValue = known && (!inContainer || G.phase === 'settle' || G.phase === 'unbox');
   const setB = setBonusFor(it);
+  const isTrash = !!it.trashRevealed;
   const actions = [];
-  if (G.phase === 'morning' && it.board === 'w') {
+  if (!isTrash && !it.unappraised && !it.isLock && G.phase === 'morning' && it.board === 'w') {
     actions.push(`<button class="btn gold sm" data-act="sell-selected">出售 ${fmtC(salePrice(it))}</button>`);
   }
-  if (G.phase === 'settle') {
-    if (it.board === 'c') {
+  if (!isTrash && G.phase === 'settle') {
+    if (it.board === 'c' || it.board === 's') {
+      actions.push('<button class="btn gold sm" data-act="store-selected">入库</button>');
+    }
+    if (!it.unappraised && !it.isLock && (it.board === 'c' || it.board === 'w')) {
       actions.push(`<button class="btn sm" data-act="quick-sell-selected">快卖 ${fmtC(quickSellPrice(it))}</button>`);
     }
-    if (it.isLock) actions.push(`<button class="btn sm" data-act="lock-selected">开锁 ${fmtC(lockFee(it))}</button>`);
   }
-  (G.contracts || []).filter((c) => contractMatches(c, it)).forEach((c) => {
-    actions.push(`<button class="btn gold sm" data-act="deliver-contract" data-cid="${c.id}" data-uid="${it.uid}">交付 ${c.client} +${fmtC(contractReward(c, it))}</button>`);
-  });
-  const ap = appraiseActionsHTML(it);
-  if (ap) actions.push(ap);
+  if (it.isLock && (G.phase === 'morning' || G.phase === 'settle')) {
+    actions.push(`<button class="btn sm" data-act="lock-selected">开锁 ${fmtC(lockFee(it))}</button>`);
+  }
+  if (isTrash) {
+    actions.push('<button class="btn red sm" data-act="discard-selected">丢弃垃圾</button>');
+  }
+  if (!isTrash && !it.unappraised) {
+    (G.contracts || []).filter((c) => contractMatches(c, it)).forEach((c) => {
+      actions.push(`<button class="btn gold sm" data-act="deliver-contract" data-cid="${c.id}" data-uid="${it.uid}">交付 ${c.client} +${fmtC(contractReward(c, it))}</button>`);
+    });
+  }
+  if (!isTrash) {
+    const ap = appraiseActionsHTML(it);
+    if (ap) actions.push(ap);
+  }
+  if (qKnown) {
+    const rp = repairActionsHTML(it);
+    if (rp) actions.push(rp);
+  }
   return `<div class="detail">
     <div class="dhead">
-      <span class="dname">${esc(it.name)}</span>
+      <span class="dname" style="color:${rar.color}">${esc(it.name)}</span>
       <span class="badge" style="border-color:${TAG_COLOR[it.tag]}66;color:${TAG_COLOR[it.tag]};background:${TAG_COLOR[it.tag]}14">${it.tag}</span>
       ${badges.join('')}
     </div>
     <div class="kv">
       <span>占格 <b>${it.cells}</b></span>
-      <span>单格 <b>${fmtC(it.value / it.cells)}</b></span>
-      ${it.unappraised ? `<span>鉴定难度 <b>${appraiseTierName(it)}</b></span>` : ''}
-      <span>${it.unappraised ? '估价（未鉴定）' : '估值'} <b>${showValue ? fmtC(it.value) : '未开箱'}</b></span>
-      ${it.board === 'w' ? `<span>今日售价 <b style="color:#a9d18e">${fmtC(salePrice(it))}</b></span>` : ''}
+      <span>单格 <b>${known ? fmtC(it.value / it.cells) : '未鉴定'}</b></span>
+      <span>稀有度：<b style="color:${rar.color}">${rar.name}</b></span>
+      <span>品质：<b style="color:${qKnown ? q.color : '#8d7c63'}">${it.isLock ? '无需鉴定' : (it.trashRevealed ? '垃圾' : (qKnown ? q.name : '未知'))}</b></span>
+      ${it.unappraised ? `<span>鉴定要求 <b>工具 Lv.${appraiseLevelRequired(it)}</b></span>` : ''}
+      ${qKnown && it.quality !== 'perfect' && !it.isDanger ? `<span>修复要求 <b>工具 Lv.${repairLevelRequired(it)}</b></span>` : ''}
+      <span>价格 <b>${known ? (showValue ? fmtC(it.value) : '未开箱') : '未鉴定'}</b></span>
+      ${it.board === 'w' && known ? `<span>今日售价 <b style="color:#a9d18e">${fmtC(salePrice(it))}</b></span>` : ''}
       ${it.board === 'w' && it.series ? `<span>套装 <b style="color:${setB ? '#e0b74a' : '#8d7c63'}">${setB ? '+' + Math.round(setB * 100) + '%' : '未激活'}</b></span>` : ''}
     </div>
     ${actions.length ? `<div class="dactions">${actions.join('')}</div>` : ''}
@@ -2934,6 +3860,30 @@ function handleAct(act, data) {
     case 'close-modal':
       closeModal();
       break;
+    case 'expert-desk':
+      openExpertModal();
+      break;
+    case 'claim-expert':
+      claimExpertItem(Number(data.uid));
+      break;
+    case 'claim-expert-success':
+      claimExpertItem(Number(data.uid), true);
+      break;
+    case 'claim-all-expert-success':
+      claimAllExpertSuccess();
+      break;
+    case 'claim-all-expert':
+      claimAllExpert();
+      break;
+    case 'loan-desk':
+      openLoanModal();
+      break;
+    case 'borrow-loan':
+      borrowLoan(data.id);
+      break;
+    case 'repay-loan':
+      repayLoan();
+      break;
     case 'restart':
       openModal('<h3>重新开始？</h3><p>当前这一局的现金、仓库、天数都会清空。</p>',
         [{ label: '取消', act: 'close-modal', cls: 'ghost' }, { label: '重开', act: 'do-restart', cls: 'red' }]);
@@ -2946,11 +3896,13 @@ function handleAct(act, data) {
       const v = VENUES.find((x) => x.id === id);
       if (!v || !venueUnlocked(v)) { toast('还没达到解锁现金'); break; }
       G.venueId = id;
+      G.containers = [];
+      ensureMorningContainers();
       render();
       break;
     }
-    case 'buy-tool':
-      buyTool(data.id);
+    case 'upgrade-tool':
+      upgradeTool(data.id);
       break;
     case 'upgrade-warehouse':
       upgradeWarehouse();
@@ -3015,6 +3967,11 @@ function handleAct(act, data) {
       if (it) doAppraise(it, 'expert');
       break;
     }
+    case 'repair-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) repairItem(it);
+      break;
+    }
     case 'deliver-contract':
       deliverContract(data.cid, Number(data.uid));
       break;
@@ -3023,9 +3980,25 @@ function handleAct(act, data) {
       if (it) openLockbox(it);
       break;
     }
+    case 'store-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) storeItemToWarehouse(it);
+      break;
+    }
+    case 'store-all':
+      storeAllToWarehouse();
+      break;
+    case 'discard-selected': {
+      const it = findItemByRaw(G.selectedUid);
+      if (it) discardItem(it);
+      break;
+    }
+    case 'discard-all-trash':
+      discardAllTrash();
+      break;
     case 'quick-sell-selected': {
       const it = findItemByRaw(G.selectedUid);
-      if (it) { const p = quickSellItem(it); toast('快卖 +' + fmtC(p)); render(); }
+      if (it) { const p = quickSellItem(it); if (p > 0) toast('快卖 +' + fmtC(p)); render(); }
       break;
     }
     case 'stash-put': {
@@ -3064,6 +4037,7 @@ function startGame(mode) {
   G.phase = 'morning';
   G.forecastResult = null;
   setupDay();
+  ensureMorningContainers();
   render();
   toast('已开局：' + MODES[mode].name + ' · 目标 ' + fmtC(G.target));
 }
@@ -3097,7 +4071,7 @@ function onPointerDown(e) {
   if (G.phase === 'start' || G.phase === 'victory' || G.phase === 'gameover') return;
   if (G.modal) return;
   const boardEl = e.target.closest && e.target.closest('.board');
-  if (!boardEl) return;
+  if (!boardEl) { lastBoard = null; press = null; return; }
   const board = boardEl.dataset.board;
   const pos = cellFromEvent(boardEl, e);
   if (!pos) return;
@@ -3128,6 +4102,25 @@ function onPointerMove(e) {
     }
   }
   updateHover(e);
+}
+
+function onTouchMove(e) {
+  if (!G) return;
+  const t = e.touches && e.touches[0];
+  if (!t) return;
+  const pe = { clientX: t.clientX, clientY: t.clientY };
+  if (G.drag) {
+    e.preventDefault();
+    updateDrag(pe);
+    return;
+  }
+  if (press) {
+    const dist = Math.hypot(t.clientX - press.sx, t.clientY - press.sy);
+    if (dist > 5 && canDrag(press.board)) {
+      e.preventDefault();
+      startDrag(press, pe);
+    }
+  }
 }
 
 function onPointerUp(e) {
@@ -3190,9 +4183,10 @@ function startDrag(p, e) {
   G.selectedUid = it.uid;
   setDragTools(true);
   removeItem(it);
+  const srcEl = document.querySelector(`.item[data-uid="${it.uid}"]`);
+  if (srcEl) srcEl.classList.add('dragging');
   press = null;
   buildGhost(it);
-  render();
   updateDrag(e);
 }
 
@@ -3328,6 +4322,9 @@ function endDrag(e) {
 
 function resolveZone(zone, it, origin) {
   if (zone === 'sell') {
+    if (it.unappraised) { restoreItem(it, origin); render(); toast('未鉴定物品不能出售，先鉴定'); return; }
+    if (it.isLock) { restoreItem(it, origin); render(); toast('套娃箱只能开锁，不能出售'); return; }
+    if (it.isTrash) { restoreItem(it, origin); render(); toast('垃圾不能出售，请使用丢弃'); return; }
     const p = quickSellPrice(it);
     gain(p, '快卖 ' + it.name);
     G.stats.itemsSold++;
@@ -3344,7 +4341,7 @@ function resolveZone(zone, it, origin) {
   if (zone === 'expert') {
     if (!it.unappraised) { restoreItem(it, origin); render(); toast('这件物品不需要鉴定'); return; }
     restoreItem(it, origin);
-    doAppraise(it, 'expert');
+    if (!sendToExpert(it)) render();
     return;
   }
   if (zone === 'lock') {
@@ -3393,7 +4390,8 @@ function updateHover(e) {
   if (!pos) { hideTip(); clearScan(); return; }
   clearScan();
   if (G.phase === 'inspect' && G.selectedTool && board === 'c') {
-    const area = G.selectedTool === 'flash' ? 2 : 3;
+    const eff = toolEffect(G.selectedTool);
+    const area = eff.area || 1;
     scanCells(area, pos.x, pos.y).forEach(([x, y]) => {
       const c = cellEl(boardEl, x, y);
       if (c) { c.classList.add('scan'); scanEls.push(c); }
@@ -3412,9 +4410,14 @@ function updateHover(e) {
     return;
   }
   const known = board === 'w' || G.phase === 'settle' || G.phase === 'unbox' || !isFogPhase() || isItemFullyRevealed(it);
-  const info = `<br><span class="mini">${it.tag} · ${it.cells} 格${known ? ' · 单格 ' + fmtC(it.value / it.cells) : ''}</span>`;
-  const value = known ? `<br>${it.unappraised ? '未鉴定估价' : '估值'} <b>${fmtC(it.value)}</b>` : '';
-  showTip(`<b>${esc(it.name)}</b>${info}${value}`, e.clientX, e.clientY);
+  const valueKnown = known && !it.unappraised;
+  const rar = rarityInfo(it.rarity);
+  const qName = qualityKnown(it) ? '品质：' + qualityInfo(it.quality).name : '品质：未知';
+  const info = `<br><span class="mini" style="color:${rar.color}">稀有度：${rar.symbol} ${rar.name}</span> <span class="mini">· ${qName} · ${it.tag} · ${it.cells} 格${valueKnown ? ' · 单格 ' + fmtC(it.value / it.cells) : ''}</span>`;
+  const value = known
+    ? (it.unappraised ? '<br><span class="mini">未鉴定 · 价格隐藏</span>' : `<br>价格 <b>${fmtC(it.value)}</b>`)
+    : '';
+  showTip(`<b style="color:${rar.color}">${esc(it.name)}</b>${info}${value}`, e.clientX, e.clientY);
 }
 
 /* ---------------- 启动 ---------------- */
@@ -3470,6 +4473,7 @@ function boot() {
   document.addEventListener('click', onClick);
   document.addEventListener('pointerdown', onPointerDown, { passive: false });
   document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('touchmove', onTouchMove, { passive: false });
   document.addEventListener('pointerup', onPointerUp);
   document.addEventListener('keydown', onKeyDown);
   document.addEventListener('contextmenu', onContextMenu);
